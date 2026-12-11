@@ -597,7 +597,13 @@ Then follow 001-gh-reviewer.md — (A) GitHub → up to 3 × FEAT-*.md (dedupe a
       "log"
   elif [[ "$G001_LOG_SIGNALS" == "1" ]] && [[ "$G001_GH_OK" == "1" ]] && [[ "${G001_UNTRACKED_ISSUES:-0}" -eq 0 ]] && [[ "${AGENT_001_LOCAL_LOG_REVIEWER:-1}" != "0" ]]; then
     echo "----- log reviewer (001) (skip cursor-agent: local log review — Docker heuristics only, GitHub ok, zero untracked issues)"
-    append_001_local_no_cursor_stamp "$ctx"
+    # Only stamp when the queue already has work; otherwise this is empty-loop git noise.
+    if any_root_task_glob 'FEAT-*.md' 'NEW-*.md' 'WIP-*.md' 'UNTESTED-*.md' 'TESTING-*.md' 'CLOSED-*.md' \
+      || any_testing_active_glob 'TESTING-*.md'; then
+      append_001_local_no_cursor_stamp "$ctx"
+    else
+      echo "----- log reviewer (001) (no stamp write: empty task queue)"
+    fi
   else
     echo "----- log reviewer (001) (skip: nothing for 001 — no open issues missing a task link, no log incident heuristics)"
     echo "----- Override: AGENT_LOG_REVIEWER_ALWAYS=1 or AGENT_001_SKIP_PREFLIGHT=1 (always invoke); AGENT_001_RUN_WHEN_GH_UNKNOWN=1 if gh failed but you still want a run; AGENT_001_LOCAL_LOG_REVIEWER=0 to invoke cursor-agent when only Docker heuristics fire."
@@ -674,7 +680,7 @@ Then follow 005-marketing-repos-reviewer.md — register new NNN_slug repos in c
   else
     echo "----- marketing repos (005) (skip: no new/changed repos, deploy candidates, or untracked marketing issues)"
     echo "----- Override: AGENT_MARKETING_REVIEWER_ALWAYS=1 or AGENT_005_SKIP_PREFLIGHT=1"
-    MARKETING_PREFLIGHT_READONLY=0 AGENT_REPO_ROOT="$REPO_ROOT" bash "$MKT_PREFLIGHT" "$ctx" >/dev/null 2>&1 || true
+    # Do not rewrite marketing stamps on skip — avoids empty-loop commit noise.
   fi
 }
 
@@ -745,7 +751,7 @@ Then follow 008-enhancement-reviewer.md — weekly improvement sweep; create up 
   else
     echo "----- enhancement (008) (skip: weekly not due and no preflight signals; days=${G008_DAYS_SINCE_LAST_REVIEW:-?})"
     echo "----- Override: AGENT_ENHANCEMENT_REVIEWER_ALWAYS=1 or AGENT_008_SKIP_PREFLIGHT=1"
-    ENHANCEMENT_PREFLIGHT_READONLY=0 AGENT_REPO_ROOT="$REPO_ROOT" prepare_008_preflight_context "$ctx" 0
+    # Do not rewrite time-of-last-review on skip — that dirtied the tree every empty cycle.
   fi
 }
 
@@ -890,6 +896,12 @@ step_closing_review() {
 }
 
 step_committer() {
+  # Empty queue: do not commit stamp-only noise from 001/005/008 preflight rewrites.
+  if ! any_root_task_glob 'FEAT-*.md' 'NEW-*.md' 'WIP-*.md' 'UNTESTED-*.md' 'TESTING-*.md' 'CLOSED-*.md' \
+    && ! any_testing_active_glob 'TESTING-*.md'; then
+    echo "----- committer (skip: no tasks in queue — refusing stamp-only / empty-loop commits)"
+    return 0
+  fi
   if ! has_repo_uncommitted_changes; then
     echo "----- committer (changelog + commit) (skip: no uncommitted changes — no sync, no agent)"
     return 0
@@ -995,6 +1007,7 @@ Environment (see agents/IFNEWMUST.md and agents/autoagents.env.example):
   AGENT_001_SKIP_PREFLIGHT   If 1, always invoke 001 (legacy); digest still written when built.
   AGENT_001_RUN_WHEN_GH_UNKNOWN  If 1, run 001 when gh failed/missing and digest otherwise empty.
   AGENT_COMMITTER_LOCAL        If not 0 (default 1), committer tries a local git commit+push for allowlisted stamp paths only.
+                               Stamp-only commits are refused when the task queue is empty (no empty-loop noise).
   AGENT_COMMITTER_USE_CURSOR   If 1 (default), run 040-committer via cursor-agent when there are non-stamp changes.
   AGENT_001_LOCAL_LOG_REVIEWER  If not 0 (default 1), never invoke cursor-agent for 001 when only Docker log heuristics fired and GitHub is clean.
   AGENT_CURSOR_TIMEOUT             If 0, no wall-clock limit on cursor-agent (default: on).

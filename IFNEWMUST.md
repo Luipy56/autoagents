@@ -216,3 +216,13 @@ See `agents/agent-loop.sh help` for the full list.
 ---
 
 *End of IFNEWMUST. After a successful install, keep this file in `agents/` so the next project can repeat the same adaptation.*
+
+## Empty-loop committer noise (fixed in package)
+
+Do **not** reintroduce:
+
+1. Rewriting `time-of-last-review.txt` / `last-scan.json` on **skipped** 005/008 cycles.
+2. Auto-committing stamp-only diffs when `agents/tasks/` (and `testing/active/`) have **no** work items.
+
+`agent-loop.sh` refuses stamp-only / empty-queue commits. Keep that behavior when forking the loop.
+

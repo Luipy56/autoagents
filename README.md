@@ -30,6 +30,10 @@ Stack-agnostic agent-ops package. Install as **`agents/`** at the host repo root
 | Host `scripts/` helpers | Copy from [`host-scripts/`](host-scripts/) into the host repo |
 | Secrets | `autoagents.env` only (gitignored); start from `autoagents.env.example` |
 
+## Standing ops note
+
+The loop **must not** commit/push on empty cycles. Stamp files (`time-of-last-review.txt`, `last-scan.json`) are not rewritten on skipped 005/008 passes, and the committer refuses stamp-only commits when the task queue is empty.
+
 ## Quick start (host project)
 
 ```bash
