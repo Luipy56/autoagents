@@ -447,10 +447,11 @@ committer_paths_all_local_stamp_allowlist() {
 # Return 1: use cursor-agent / manual (mixed paths, wrong branch, LOCAL off, or commit failed).
 committer_try_local_stamp_only() {
   [[ "${AGENT_COMMITTER_LOCAL:-1}" == "0" ]] && return 1
-  local br
+  local br integ
+  integ="${AGENT_INTEGRATION_BRANCH:-development}"
   br=$(cd "$REPO_ROOT" && git rev-parse --abbrev-ref HEAD 2>/dev/null) || return 1
-  if [[ "$br" != "development" ]]; then
-    echo "----- committer (local skip: repo not on development — use cursor or checkout)" >&2
+  if [[ "$br" != "$integ" ]]; then
+    echo "----- committer (local skip: repo not on ${integ} — use cursor or checkout)" >&2
     return 1
   fi
   if ! committer_paths_all_local_stamp_allowlist; then
@@ -458,6 +459,7 @@ committer_try_local_stamp_only() {
   fi
   (
     cd "$REPO_ROOT" || exit 1
+    integ="${AGENT_INTEGRATION_BRANCH:-development}"
     git add -- agents/001-gh-reviewer/time-of-last-review.txt
     git add -- agents/005-marketing-repos-reviewer/time-of-last-review.txt agents/005-marketing-repos-reviewer/last-scan.json 2>/dev/null || true
     git add -- agents/008-enhancement-reviewer/time-of-last-review.txt agents/008-enhancement-reviewer/last-scan.json 2>/dev/null || true
@@ -466,7 +468,7 @@ committer_try_local_stamp_only() {
     fi
     git commit -m "chore(agents): update 001 reviewer time-of-last-review stamp"
     set +e
-    git pull --rebase --autostash origin development
+    git pull --rebase --autostash origin "$integ"
     local prc=$?
     set -e
     if ((prc != 0)); then
@@ -474,7 +476,7 @@ committer_try_local_stamp_only() {
       exit 1
     fi
     set +e
-    git push origin development
+    git push origin "$integ"
     local psh=$?
     set -e
     if ((psh != 0)); then
