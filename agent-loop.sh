@@ -53,6 +53,11 @@ have_cursor_agent() {
   command -v cursor-agent >/dev/null 2>&1
 }
 
+# Model id for every cursor-agent step. CLI id `default` is Cursor Auto (not a grok-* sticky).
+# Without an explicit --model, cursor-agent can silently bill grok-4.7-high / composer / etc.
+# Override with AGENT_CURSOR_MODEL in agents/autoagents.env — do not leave invocations unpinned.
+AGENT_CURSOR_MODEL="${AGENT_CURSOR_MODEL:-default}"
+
 # Wall-clock limit for cursor-agent (seconds). 0 = no limit (AGENT_CURSOR_TIMEOUT=0).
 # Per-step overrides: AGENT_TESTER_TIMEOUT_MINUTES (default 38), AGENT_FEAT_TIMEOUT_MINUTES,
 # AGENT_CODER_TIMEOUT_MINUTES; else AGENT_CURSOR_TIMEOUT_MINUTES (default 25).
@@ -520,7 +525,8 @@ run_agent() {
     echo "msg: $msg"
     echo "---"
     set +e
-    invoke_cursor_agent "$step" --yolo -p "$prompt" "$msg"
+    echo "cursor-agent model: ${AGENT_CURSOR_MODEL} (AGENT_CURSOR_MODEL)" >&2
+    invoke_cursor_agent "$step" --model "$AGENT_CURSOR_MODEL" --yolo -p "$prompt" "$msg"
     local _ca_rc=$?
     set -e
     if ((_ca_rc == 124)); then
@@ -1012,6 +1018,7 @@ Environment (see agents/IFNEWMUST.md and agents/autoagents.env.example):
                                Stamp-only commits are refused when the task queue is empty (no empty-loop noise).
   AGENT_COMMITTER_USE_CURSOR   If 1 (default), run 040-committer via cursor-agent when there are non-stamp changes.
   AGENT_001_LOCAL_LOG_REVIEWER  If not 0 (default 1), never invoke cursor-agent for 001 when only Docker log heuristics fired and GitHub is clean.
+  AGENT_CURSOR_MODEL               cursor-agent --model id (default: default = Cursor Auto; pin required — without --model the CLI can bill grok-4.7-high).
   AGENT_CURSOR_TIMEOUT             If 0, no wall-clock limit on cursor-agent (default: on).
   AGENT_CURSOR_TIMEOUT_MINUTES     Default max minutes per step (default: 25).
   AGENT_TESTER_TIMEOUT_MINUTES     Tester step limit (default: 32).
