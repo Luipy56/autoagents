@@ -1,0 +1,52 @@
+{
+  "doc_id": "AUTOAGENTS-HARNESS-2026-001",
+  "brand": "luipy",
+  "title": "AutoAgents Harness Engineering",
+  "subtitle": "Empirical comparison of Legacy, Persistent+Tester, and Minimal harnesses on Cursor Auto",
+  "experiment_id": "taskflow-serial-20261214T104301Z",
+  "baseline_commit": "ffb0bdb815741e764802a3e477d27bbc83e0d276",
+  "ticket": 8571,
+  "date": "2026-12-14",
+  "docs_branch": "docs/harness-engineering-research",
+  "docs_url": "https://github.com/Luipy56/autoagents/tree/docs/harness-engineering-research/docs/research/harness-engineering",
+  "metrics": {
+    "A": {
+      "e2e": "1h 34m 11s",
+      "inv": 36,
+      "in": 2423600,
+      "out": 344562,
+      "io": 2768162,
+      "cache_read": 19441664,
+      "reason": 54675,
+      "feat": "4/12"
+    },
+    "B": {
+      "e2e": "1h 06m 03s",
+      "inv": 28,
+      "in": 1822088,
+      "out": 193705,
+      "io": 2015793,
+      "cache_read": 11284096,
+      "reason": 42909,
+      "feat": "9/12"
+    },
+    "C": {
+      "e2e": "43m 00s",
+      "inv": 12,
+      "in": 1019792,
+      "out": 133648,
+      "io": 1153440,
+      "cache_read": 8190720,
+      "reason": 3499,
+      "feat": "7/12"
+    }
+  },
+  "reductions": {
+    "C_vs_A_io_pct": 58.3,
+    "C_vs_A_time_pct": 54.3,
+    "B_vs_A_io_pct": 27.2,
+    "B_vs_A_time_pct": 29.9
+  },
+  "acceptance": "9/10 for A, B, and C (audit-time frozen suite)",
+  "fictional": false
+}
