@@ -1,103 +1,105 @@
-# Investigación AutoAgents — qué pasó y qué decidimos
+# AutoAgents harness research — plain English
 
 **Ticket:** [Redmine #8571](https://redmine.amvara.de/issues/8571)  
 **Lab:** https://test.ldeluipy.es/A/ · /B/ · /C/  
-**Estado:** documentación lista · AutoAgents V2 **aún no** implementado en producción
+**Status:** documentation done · AutoAgents V2 **not** deployed to production
 
 ---
 
-## En una frase
+## One-sentence takeaway
 
-Simplificar el arnés de agentes bajó el consumo de tokens un **58,3%** y el tiempo un **54,3%**, **sin bajar** la nota de aceptación funcional (9/10). Conviene un arnés minimalista con sesión persistente, tests deterministas obligatorios, y revisión AI independiente **solo cuando haga falta**.
-
----
-
-## De dónde sale esto (origen y motivación)
-
-AutoAgents es el “director de orquesta” alrededor de Cursor: reparte el trabajo en varios agentes (programar, probar, cerrar, commit…).
-
-Surge la duda, tras el artículo *Unhobbling Agent Harnesses* (Anthropic / claude.dev, dic 2026):
-
-> ¿Ese arnés ayuda de verdad, o solo gasta tiempo y tokens y a veces marca “OK” cuando no debería?
-
-Para responderlo, en el lab `test.ldeluipy.es` hicimos **la misma app** (TaskFlow) **tres veces**, con el **mismo** Cursor Auto y los **mismos** requisitos (FEATs), cambiando **solo** cómo AutoAgents organiza a los agentes. Eso son las variantes **A, B y C**.
+Simplifying the agent harness cut token use by **58.3%** and runtime by **54.3%**, **without lowering** the functional acceptance score (9/10). Prefer a minimalist harness: one persistent session, mandatory automatic tests, and independent AI review **only when justified**.
 
 ---
 
-## Qué es A, B y C (solo el arnés, no el resultado)
+## Why we did this (origin & motivation)
 
-Imagina tres formas de montar un equipo:
+AutoAgents is the “orchestra conductor” around Cursor. It splits work across several agents (code, test, close, commit…).
 
-| | **A — Legacy (lo de siempre)** | **B — Coder fijo + tester AI** | **C — Minimal** |
+After the article *Unhobbling Agent Harnesses* (Anthropic / claude.dev, Dec 2026), we asked:
+
+> Does that harness actually help — or does it mostly burn time/tokens and sometimes mark things “OK” too early?
+
+To answer, on `test.ldeluipy.es` we built **the same** TaskFlow app **three times**, with the **same** Cursor Auto model and the **same** feature list (FEATs). We only changed **how AutoAgents organizes the agents**. Those three setups are **A, B, and C**.
+
+---
+
+## What A, B, and C are (harness only — not results)
+
+Think of three ways to staff a team:
+
+| | **A — Legacy (current style)** | **B — Sticky coder + AI tester** | **C — Minimal** |
 |---|---|---|---|
-| Idea | Muchos especialistas; cada uno entra, hace su papel y se va | Un programador que **sigue** en la misma conversación; otro AI solo revisa/prueba | **Un solo** AI que programa, se auto-prueba y corrige |
-| Sesiones Cursor | Muchas sesiones **nuevas** por FEAT | 1 sesión larga de coder + sesiones del tester | 1 sesión larga solamente |
-| Quién prueba (AI) | Tester independiente (siempre) | Tester independiente (siempre) | No hay tester AI obligatorio (el mismo agente se revisa) |
-| Cierre / commit | También van agentes AI | Eso lo hace más el script / arnés | Igual: más script / arnés |
-| En el lab | `harness_a` / `agent-loop` clásico | `harness_b` | `harness_c` |
+| Idea | Many specialists; each one starts a **new** chat, does its job, leaves | One coder that **keeps** the same conversation; another AI only tests/reviews | **One** AI that codes, self-checks, and fixes |
+| Cursor sessions | Many **fresh** sessions per FEAT | 1 long coder session + tester sessions | 1 long session only |
+| AI tester | Yes, always | Yes, always | Not mandatory (same agent self-tests) |
+| Close / commit | Also AI agents | More scripts / harness | More scripts + automatic checks |
+| Lab entry | `harness_a` / classic `agent-loop` | `harness_b` | `harness_c` |
 
-**Truco para acordarte:**  
-A = equipo fragmentado · B = programador fijo + revisor AI · C = un solo agente + reglas automáticas del arnés.
+**Memory aid:**  
+A = fragmented team · B = sticky coder + AI reviewer · C = one agent + automatic harness rules.
 
-La app (FastAPI + React + SQLite) y la lista de FEATs eran las mismas. No comparamos “tres productos distintos”; comparamos **tres formas de orquestar**.
+The product stack (FastAPI + React + SQLite) and the FEAT backlog were the same. We did **not** compare three different products — only three orchestration styles.
 
 ---
 
-## Resultados (lo que importa)
+## Results (what matters)
 
-Experimento principal: `taskflow-serial-20261214T104301Z`.
+Main experiment: `taskflow-serial-20261214T104301Z`.
 
 | | A | B | C |
 |---|---:|---:|---:|
-| Tokens (entrada+salida) | 2.768.162 | 2.015.793 | **1.153.440** |
-| Tiempo total | 94,2 min | 66,1 min | **43,0 min** |
-| Sesiones únicas | 36 | 25 | **12** |
-| Tests backend que pasaron | 72 | 61 | 91 |
-| Aceptación externa (suite fija) | 9/10 | 9/10 | 9/10 |
+| Tokens (input + output) | 2,768,162 | 2,015,793 | **1,153,440** |
+| Total time | 94.2 min | 66.1 min | **43.0 min** |
+| Unique sessions | 36 | 25 | **12** |
+| Backend tests passed | 72 | 61 | 91 |
+| External acceptance (frozen suite) | 9/10 | 9/10 | 9/10 |
 
-**C frente a A:** −58,3% tokens · −54,3% tiempo · −66,7% sesiones · **misma** aceptación 9/10.
+**C vs A:** −58.3% tokens · −54.3% time · −66.7% sessions · **same** 9/10 acceptance.
 
-![Gráfico eficiencia A/B/C](diagrams/executive-abc-bars.png)
+![A/B/C efficiency chart](diagrams/executive-abc-bars.png)
 
-### Hallazgo importante (el “falso fracaso” de C)
+### Important finding (C’s “fake failures”)
 
-Al final del run, el arnés marcó varios FEATs de C como fallidos.  
-La causa real fue un **timeout fijo de 60 s** en pytest: la suite de C (~91 tests) tarda ~157 s. El arnés confundió “el test tardó demasiado” con “el agente lo hizo mal”.
+Near the end, the harness marked several C FEATs as failed.  
+The real cause was a **fixed 60-second pytest timeout**: C’s suite (~91 tests) needs ~157 seconds. The harness treated “tests took too long” as “the agent failed.”
 
-### Calidad de código (orientativo, no es una nota mágica)
+### Code quality (rough notes — not a magic score)
 
-![Gráfico calidad](diagrams/executive-code-quality.png)
+![Code quality chart](diagrams/executive-code-quality.png)
 
-- **A:** a veces mejor seguridad/UX vistas a ojo, pero un `App.tsx` enorme (~2039 líneas).  
-- **B:** código más compacto y modular; en el paquete auditado **no** había suite de tests frontend.  
-- **C:** buena modularidad y la suite backend más grande, **sin** revisor AI independiente.
+- **A:** sometimes stronger observed security/UX, but a huge `App.tsx` (~2039 lines).  
+- **B:** more compact and modular; **no** frontend test suite in the audited package.  
+- **C:** good modularity and the largest backend test suite, **without** an independent AI reviewer.
 
-**Conclusión de calidad:** más orquestación AI **no** demostró mejor calidad de forma clara. C compitió bien gastando mucho menos.
-
----
-
-## Qué recomendamos (AutoAgents V2)
-
-1. Por defecto: estilo **C** (sesión persistente + puertas de test automáticas).  
-2. Revisión AI independiente: estilo **B**, **solo** si el riesgo lo pide (auth, fallos repetidos, etc.).  
-3. Mantener el modo **A/Legacy** por compatibilidad y para seguir midiendo.
-
-Principio: **orquesta la ejecución, no la inteligencia.**
-
-Detalle del plan V2 (fase 1, sin desplegar): [v2-phase1/](v2-phase1/).
+**Quality takeaway:** more AI orchestration did **not** clearly buy better code quality. C competed well while costing much less.
 
 ---
 
-## Matizaciones (para no vender humo)
+## What we recommend (AutoAgents V2)
 
-- Esto es evidencia en TaskFlow, no una ley universal.  
-- 9/10 iguales ≠ “las tres apps son igual de seguras”.  
-- Menos tokens ≠ euros ahorrados (no teníamos factura de billing).  
-- La revisión AI independiente **no** es inútil; solo no hace falta **siempre**.
+1. Default: style **C** (persistent session + automatic test gates).  
+2. Independent AI review: style **B**, **only** when risk justifies it (auth, repeated failures, etc.).  
+3. Keep mode **A / Legacy** for compatibility and future benchmarks.
+
+Principle: **orchestrate execution, not intelligence.**
+
+V2 Phase 1 plan (no production deploy): [v2-phase1/](v2-phase1/).
 
 ---
 
-## Índice (detalle técnico, en inglés)
+## Caveats (no hype)
 
-Si hace falta profundizar: [00-executive-findings.md](00-executive-findings.md) y capítulos 01–15.  
-Informe PDF AMVARA: [reports/AutoAgents-Harness-Engineering-Research.pdf](reports/AutoAgents-Harness-Engineering-Research.pdf).
+- TaskFlow evidence only — not a universal law.  
+- Same 9/10 ≠ “all three apps are equally secure.”  
+- Fewer tokens ≠ proven cash savings (no billing export).  
+- Independent AI review is **not** useless — it just should not be **always on**.
+
+---
+
+## More detail
+
+- Short page: [00-CLEAR-SUMMARY.md](00-CLEAR-SUMMARY.md)  
+- Longer English findings (legacy file): [00-executive-findings.md](00-executive-findings.md)  
+- Chapters 01–15: deep dive  
+- AMVARA PDF: [reports/AutoAgents-Harness-Engineering-Research.pdf](reports/AutoAgents-Harness-Engineering-Research.pdf)

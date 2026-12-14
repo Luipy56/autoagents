@@ -1,5 +1,5 @@
-// Informe claro AMVARA — AutoAgents Harness Engineering
-// Castellano conciso. Sin em dash. data.json = hechos.
+// AMVARA Investigation Report — AutoAgents Harness Engineering
+// Clear plain English. No em dash. Facts in data.json.
 
 #import "../../templates/amvara/common.typ": *
 
@@ -43,9 +43,9 @@
       #image(assets-dir + "/amvara_web_logo.svg", width: 100%)
     ],
     align(left + top)[
-      #text(size: 15pt, weight: "bold", fill: amvara-navy)[Informe de investigación]
+      #text(size: 15pt, weight: "bold", fill: amvara-navy)[Investigation Report]
       #v(3pt)
-      #text(size: 9.5pt, fill: amvara-gray)[AutoAgents: ¿el arnés ayuda o solo gasta?]
+      #text(size: 9.5pt, fill: amvara-gray)[AutoAgents: does the harness help, or only spend?]
       #v(2pt)
       #text(size: 8.5pt, fill: amvara-gray)[AMVARA CONSULTING S.L. · Systems & Software]
       #v(6pt)
@@ -57,7 +57,7 @@
           inset: (x: 8pt, y: 4pt),
           text(fill: white, size: 8pt, weight: "bold")[REF · #data.doc_id],
         ),
-        align(horizon)[#text(size: 8pt, fill: amvara-gray)[Fecha: #data.date]],
+        align(horizon)[#text(size: 8pt, fill: amvara-gray)[Date: #data.date]],
         align(horizon)[#text(size: 8pt, fill: amvara-gray)[Ticket: \##data.ticket]],
       )
     ],
@@ -67,58 +67,58 @@
   v(8pt)
 
   callout(
-    "Resumen",
+    "Takeaway",
     [
-      Simplificar el arnés bajó los tokens un *#str(data.reductions.C_vs_A_io_pct)%* y el tiempo un
-      *#str(data.reductions.C_vs_A_time_pct)%*, *sin bajar* la aceptación funcional (9/10).
-      Conviene un arnés minimalista con sesión persistente, tests automáticos obligatorios,
-      y revisión AI independiente *solo cuando haga falta*.
+      Simplifying the harness cut tokens by *#str(data.reductions.C_vs_A_io_pct)%* and time by
+      *#str(data.reductions.C_vs_A_time_pct)%*, *without lowering* functional acceptance (9/10).
+      Prefer a minimalist harness: persistent session, mandatory automatic tests, and independent
+      AI review *only when justified*.
     ],
   )
 
-  section[1. Origen y motivación]
+  section[1. Origin and motivation]
   [
-    AutoAgents es el director de orquesta alrededor de Cursor (varios agentes: programar, probar,
-    cerrar…). Tras el artículo _Unhobbling Agent Harnesses_ (dic 2026) preguntamos: ¿ese montaje
-    mejora el software, o gasta tiempo/tokens y a veces marca OK de más?
+    AutoAgents is the orchestra conductor around Cursor (several agents: code, test, close…).
+    After _Unhobbling Agent Harnesses_ (Dec 2026) we asked: does that setup improve software,
+    or does it burn time/tokens and sometimes mark OK too early?
   ]
   v(0.25em)
   [
-    En `test.ldeluipy.es` construimos *la misma* app TaskFlow *tres veces*, con el *mismo*
-    Cursor Auto y los *mismos* FEATs. Solo cambió cómo AutoAgents organiza a los agentes: A, B y C.
+    On `test.ldeluipy.es` we built *the same* TaskFlow app *three times*, with the *same*
+    Cursor Auto and the *same* FEATs. Only AutoAgents orchestration changed: A, B, and C.
   ]
 
-  section[2. Qué es A, B y C]
+  section[2. What A, B, and C are]
   data-table(
     ([], [A Legacy], [B Coder + tester], [C Minimal]),
     (
-      ([Idea], [Muchos especialistas; sesión nueva cada vez], [Un coder que continúa + AI que solo prueba], [Un solo AI de punta a punta]),
-      ([Sesiones], [Muchas y cortas], [1 larga de coder + tester], [1 larga solamente]),
-      ([Tester AI], [Sí, siempre], [Sí, siempre], [No obligatorio]),
-      ([Admin], [Bastante vía agentes], [Más scripts del arnés], [Scripts + validación automática]),
+      ([Idea], [Many specialists; new session each time], [Sticky coder + AI that only tests], [One AI end-to-end]),
+      ([Sessions], [Many short ones], [1 long coder + tester], [1 long only]),
+      ([AI tester], [Yes, always], [Yes, always], [Not mandatory]),
+      ([Admin], [Often via agents], [More harness scripts], [Scripts + automatic checks]),
     ),
     (0.9fr, 1.3fr, 1.4fr, 1.4fr),
   )
   text(size: 8pt, fill: amvara-gray)[
-    Truco: A = equipo fragmentado · B = programador fijo + revisor · C = un agente + reglas del arnés.
+    Memory aid: A = fragmented team · B = sticky coder + reviewer · C = one agent + harness rules.
   ]
 
-  section[3. Resultados]
+  section[3. Results]
   data-table(
-    ([Métrica], [A], [B], [C]),
+    ([Metric], [A], [B], [C]),
     (
-      ([Tokens entrada+salida], [2.768.162], [2.015.793], [1.153.440]),
-      ([Tiempo total], [94,2 min], [66,1 min], [43,0 min]),
-      ([Sesiones únicas], [36], [25], [12]),
-      ([Tests backend OK], [72], [61], [91]),
-      ([Aceptación externa], [9/10], [9/10], [9/10]),
+      ([Tokens in+out], [2,768,162], [2,015,793], [1,153,440]),
+      ([Total time], [94.2 min], [66.1 min], [43.0 min]),
+      ([Unique sessions], [36], [25], [12]),
+      ([Backend tests OK], [72], [61], [91]),
+      ([External acceptance], [9/10], [9/10], [9/10]),
     ),
     (1.8fr, 1fr, 1fr, 1fr),
   )
   v(0.2em)
   [
-    *C vs A:* −58,3% tokens · −54,3% tiempo · −66,7% sesiones · misma aceptación.
-    *B vs C:* B gastó ~74,8% más tokens y ~53,6% más tiempo *sin* mejorar el 9/10.
+    *C vs A:* −58.3% tokens · −54.3% time · −66.7% sessions · same acceptance.
+    *B vs C:* B used ~74.8% more tokens and ~53.6% more time *without* beating 9/10.
   ]
   v(0.25em)
   align(center)[#image("executive-abc-bars.png", width: 78%)]
@@ -126,48 +126,48 @@
   pagebreak()
 
   callout(
-    "Falso fracaso de C",
+    "C’s fake failures",
     [
-      Varios FEATs finales de C fallaron en el arnés por un *timeout fijo de 60 s* en pytest.
-      La suite de C (~91 tests) tarda ~157 s. No era “C no aguanta la complejidad”: el cronómetro
-      era demasiado corto.
+      Several late C FEATs failed in the harness because of a *fixed 60s pytest timeout*.
+      C’s suite (~91 tests) needs ~157s. That was not “C cannot handle complexity” — the clock
+      was too short.
     ],
   )
 
-  section[4. Calidad de código (orientativo)]
+  section[4. Code quality (rough)]
   [
-    No inventamos una “nota de calidad”. Separar conteos y opiniones:
+    We do not invent a single “quality score”. Counts and judgments stay separate:
   ]
   v(0.2em)
   align(center)[#image("executive-code-quality.png", width: 95%)]
   v(0.2em)
   list(
-    [A: a veces mejor seguridad/UX a ojo; `App.tsx` monolítico (~2039 líneas).],
-    [B: más compacto y modular; sin suite frontend en el paquete auditado.],
-    [C: modular + más tests backend; sin revisor AI independiente.],
+    [A: sometimes stronger observed security/UX; monolithic `App.tsx` (~2039 lines).],
+    [B: more compact and modular; no frontend test suite in the audited package.],
+    [C: modular + largest backend suite; no independent AI reviewer.],
   )
   [
-    Más orquestación AI *no* demostró mejor calidad de forma clara.
+    Extra AI orchestration did *not* clearly buy better code quality.
   ]
 
-  section[5. Recomendación V2]
+  section[5. V2 recommendation]
   [
-    Por defecto, estilo *C* (sesión persistente + puertas automáticas). Revisión AI estilo *B*
-    solo con riesgo justificado. Mantener Legacy (A) por compatibilidad. Principio:
-    *orquesta la ejecución, no la inteligencia.* V2 *no* está desplegado en producción.
+    Default to style *C* (persistent session + automatic gates). Use AI review style *B* only
+    when risk justifies it. Keep Legacy (*A*) for compatibility. Principle:
+    *orchestrate execution, not intelligence.* V2 is *not* in production.
   ]
 
-  section[6. Límites]
+  section[6. Limits]
   [
-    Evidencia TaskFlow, no ley universal. Mismo 9/10 ≠ misma seguridad. Menos tokens ≠ euros
-    (sin billing). La revisión AI no es inútil; solo no hace falta siempre.
+    TaskFlow evidence only. Same 9/10 ≠ same security. Fewer tokens ≠ cash (no billing).
+    AI review is not useless — it just should not always be on.
   ]
 
-  section[7. Dónde está el detalle]
+  section[7. Where to read more]
   kv-table((
-    ([Resumen claro], raw("docs/.../00-RESUMEN-CLARO.md")),
+    ([Clear summary], raw("00-CLEAR-SUMMARY.md")),
     ([README], raw("docs/research/harness-engineering/README.md")),
-    ([Plan V2 fase 1], raw("docs/.../v2-phase1/")),
-    ([GitHub], link(data.docs_url)[rama docs/harness-engineering-research]),
+    ([V2 Phase 1 plan], raw("docs/.../v2-phase1/")),
+    ([GitHub], link(data.docs_url)[branch docs/harness-engineering-research]),
   ))
 })
