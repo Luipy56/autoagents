@@ -1,0 +1,54 @@
+{
+  "at": "2026-12-14T23:45:00Z",
+  "ok": true,
+  "gates": {
+    "preserve_contaminated_c0_and_mutated_c": {
+      "ok": true,
+      "evidence_dir": "/var/lib/autoagents-benchmark/evidence/contaminated-c0-mutated-c-20261214T233958Z",
+      "contaminated_experiment_id": "c0-baseline-20261214T201129Z"
+    },
+    "restore_historical_c": {
+      "ok": true,
+      "restored_HEAD": "1d41d936b1aa55e60ff81e7d8f3b0b357c2af07e",
+      "source": "/var/lib/autoagents-benchmark/audits/taskflow-serial-20261214T104301Z/04_source/end_of_experiment/variant-C-project-code.tar.gz"
+    },
+    "c0_clean_skeleton": {
+      "ok": true,
+      "project_tree_sha256": "252b49b06aef5fec1334f24027a7cf94d3a306c6deaec94faf85520d21581594",
+      "fresh_sessions": true,
+      "fresh_db": true
+    },
+    "timeout_enforcement": {
+      "ok": true,
+      "finding": "subprocess timeout killed only the direct child; sudo re-exec orphans continued and posted long collector walls (10 overlap pairs).",
+      "fix": "Popen start_new_session + killpg SIGTERM/SIGKILL + harness timed_out invocation_end",
+      "doc": "reports/C0/TIMEOUT_ENFORCEMENT.md",
+      "unit_tests": "2 passed (killpg + token null semantics)"
+    },
+    "token_budgets_measured_only": {
+      "ok": true,
+      "snapshot_missing_is_null": true,
+      "enforcement_requires_measured": true
+    },
+    "disposable_official_feat001": {
+      "ok": true,
+      "experiment_id": "c0-preflight-disposable-20261214T234109Z",
+      "workspace_isolation": "C0 only; historical C HEAD unchanged",
+      "session_accounting": "session_created + sessions row",
+      "timing_aligned_ms": {"collector_wall_ms": 118501, "harness_agent_wall_ms": 118743},
+      "validation": "validation_pass on C0",
+      "external": "external_fail (product incomplete on skeleton FEAT-001 — expected for disposable)",
+      "telemetry": "invocation + tokens measured (collector input_tokens=60389); harness snapshot input_tokens=null when parse miss",
+      "note": "Product pass not required for disposable gate; path/isolation/telemetry required."
+    },
+    "isolation_regressions": {
+      "ok": true,
+      "passed": "8/8 (6 isolation + 2 timeout/budget)"
+    }
+  },
+  "baseline_experiment_id": "c0-baseline-20261214T234109Z",
+  "launch_authorized": true,
+  "e_series": "unlaunched",
+  "feat_autoagents_v2": "paused",
+  "production_autoagents": "untouched"
+}

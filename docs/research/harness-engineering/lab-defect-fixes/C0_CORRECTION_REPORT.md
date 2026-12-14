@@ -70,3 +70,20 @@ Design updated for a **dedicated correction-heavy cohort** (identical faults, sn
 1. Operator authorizes clean C0 rerun (detached launcher).  
 2. Preflight asserts isolation regressions green.  
 3. Then E3 correction cohort may be scheduled.
+
+## Clean C0 baseline rerun (authorized)
+
+**Preflight:** passed (`PREFLIGHT_CLEAN_RERUN.json`).  
+**Experiment ID:** `c0-baseline-20261214T234109Z`  
+**Launcher:** detached `scripts/c0_detached_launch.sh` (Maestro session not waiting).  
+
+### Preflight highlights
+
+1. Contaminated C0 + mutated C preserved under `/var/lib/autoagents-benchmark/evidence/…`; live C restored from serial `end_of_experiment` archive (HEAD `1d41d93`).
+2. C0 reset from frozen TaskFlow skeleton (fresh sessions/DB).
+3. Timeout root cause: harness killed only the direct child; orphans posted long collector walls (overlaps). Fixed with process-group kill + timed_out telemetry.
+4. Token budgets: missing usage stays `null`; enforcement uses measured counters only.
+5. Disposable official FEAT-001 verified isolation, sessions, timing alignment, validation, telemetry.
+6. Isolation regressions: 8/8 (6 isolation + 2 timeout/budget).
+
+E3 and remaining E-series remain **unlaunched**. `feat/autoagents-v2` remains **paused**. Production AutoAgents **untouched**.

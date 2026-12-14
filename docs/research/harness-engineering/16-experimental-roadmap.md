@@ -1,6 +1,6 @@
 # Experimental roadmap — post–TaskFlow research (lab first)
 
-**Status:** research planning — **no new benchmarks launched in this document**  
+**Status:** Phase 1 complete; **clean C0 baseline** `c0-baseline-20261214T234109Z` launched detached after preflight (2026-12-14). E-series still gated.  
 **Lab:** `https://test.ldeluipy.es` (isolated AutoAgents benchmark stack)  
 **Hub:** [Redmine #8571](https://redmine.amvara.de/issues/8571)  
 **Production AutoAgents:** do **not** modify; do **not** merge `feat/autoagents-v2`  
@@ -52,6 +52,16 @@ Correct defects discovered in `taskflow-serial-20261214T104301Z` **before** laun
 **Gate to Phase 2:** D1–D5 signed off on #8571 (or explicitly waived with reason).
 
 ---
+
+## Phase 1.5 — C0 clean reference baseline
+
+Defect-corrected **minimalist** reference (`C0`, port 9104) from frozen TaskFlow skeleton.
+
+| Item | Value |
+|------|-------|
+| Contaminated prior run | `c0-baseline-20261214T201129Z` (invalid — harness targeted C); evidence preserved |
+| Clean rerun | `c0-baseline-20261214T234109Z` (detached; preflight gates green) |
+| Gate to E-series | C0 report complete + operator authorize E3 cohort |
 
 ## Phase 2 — Controlled experiment portfolio (C-centric)
 
