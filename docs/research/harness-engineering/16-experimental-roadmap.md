@@ -138,7 +138,7 @@ Keep `docs/v2/PHASE2_REPORT.md` on `feat/autoagents-v2` as the implementation sn
 - [x] Pause V2 implementation (preserve branch)  
 - [x] Experimental roadmap (this file)  
 - [x] Phase 1 defect fixes in lab (D1–D5) — see `reports/defect-fixes/` on test.ldeluipy.es  
-- [x] Fresh defect-corrected **C0 reference baseline** (c0-baseline-20261214T201129Z · 12/12)  
+- [ ] Fresh defect-corrected **C0 reference baseline** (contaminated run preserved; clean rerun required after path-isolation fix — see C0_CORRECTION_REPORT.md)  
 - [ ] Launch E-series experiments (only after baseline + explicit go)  
 
 ---

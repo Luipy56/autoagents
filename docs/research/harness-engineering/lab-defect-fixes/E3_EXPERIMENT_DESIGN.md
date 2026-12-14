@@ -1,54 +1,47 @@
-# E3 experiment design — persistent vs fresh sessions (within-FEAT corrections)
+# E3 experiment design — persistent vs fresh (correction-heavy)
 
-**Status:** design only — **do not launch** until C0 baseline is complete and explicitly authorized.  
-**Reference:** C0 (defect-corrected minimalist harness).  
-**Lab:** `test.ldeluipy.es` only. Production AutoAgents and `feat/autoagents-v2` remain untouched/paused.
+**Status:** design approved for preparation — **do not launch** until a **clean C0 baseline** exists under the fixed harness.  
+**Blocked on:** C0 path-isolation fix + authorized clean rerun (contaminated `c0-baseline-20261214T201129Z` is not a valid reference for deltas).
 
 ## Primary variable
 
-Session policy **during corrections within the same FEAT**:
+Within a **single FEAT**, during **correction attempts** only:
 
-| Arm | Behavior |
-|-----|----------|
-| **E3-P (persistent)** | One `create-chat` per FEAT; on validation failure, `--resume` the same session with feedback (C0 default). |
-| **E3-F (fresh)** | On each correction attempt within the FEAT, `create-chat` a **new** session (no cross-attempt resume). |
+| Arm | Session policy |
+|-----|----------------|
+| **E3-P** | Persist: one `create-chat` per FEAT; `--resume` on each validation failure with feedback. |
+| **E3-F** | Fresh: new `create-chat` on every correction attempt (no resume). |
 
-**Out of scope:** sharing one session across unrelated FEATs; cross-FEAT context carry.
+**Forbidden:** sharing context across unrelated FEATs.
 
-## Why C0 first
+## Why a dedicated cohort
 
-Historical serial scores used a defective evaluator (60s timeout-as-fail, thin acceptance).  
-E3 compares only against **C0** measured with the frozen post-D1 evaluator. Historical A/B/C numbers are controls, not baselines for deltas.
+C0 (even when clean) recorded **one invocation per FEAT** with no measured correction resumptions. E3 therefore **must not** rely on accidental failures. Use a **correction-heavy cohort**:
 
-## Required task set (correction-heavy)
+1. **Identical recoverable faults** for both arms (same seed bug / failing assertion).  
+2. **Identical starting snapshots** (filesystem tarball + DB fixture).  
+3. **Identical validation feedback** text on first failure.  
+4. **Identical resource budgets** and model pin.  
+5. Minimum **≥5** FEATs/attempts that enter the correction loop on both arms (else mark exploratory).
 
-E3 is invalid if most FEATs pass on attempt 1. Include / construct a **correction cohort**:
+Suggested fixtures (lab-only): `E3-CORR-001` … `E3-CORR-00N` with documented first-attempt red tests.
 
-1. **Natural corrections** from the official 12 FEAT set where C0 needed retries (identified from C0 per-FEAT logs).  
-2. **Injected recoverable faults** (lab-only fixtures), e.g.:
-   - `E3-CORR-001`: FEAT that leaves one deterministic test red on first attempt (documented seed bug).  
-   - `E3-CORR-002`: FEAT requiring a second-pass API contract fix after validation feedback.  
-3. Minimum target: **≥5 FEATs/attempts that enter the correction loop** under both arms (or mark result exploratory if unmet).
+## Counterbalancing
 
-Hold constant: model (`default` / Cursor Auto), prompt pack, validation budgets, acceptance suite hash, FEAT texts (except documented fault seeds), resource limits.
+Where practical, run half the cohort E3-P→E3-F and half E3-F→E3-P (or alternate FEAT order) to reduce order effects. Separate trees: `C0-E3P`, `C0-E3F` cloned from the clean C0 skeleton + same fault pack.
 
-## Measurements (same as C0)
+## Metrics (incremental correction cost)
 
-Per FEAT and aggregate: input/output/cache/reasoning tokens; unique sessions; invocations; agent wall; e2e time; validation/deploy durations; functional acceptance; backend/frontend tests; code quality; security; authenticated browser workflows; recovery attempts; failure class (`test_fail` vs `validation_timeout` vs infra).
+For each correction attempt: tokens (in/out/cache/reasoning), wall, sessions created vs resumed, validation outcome class, acceptance, escaped bugs after final pass. Compare **incremental** cost/quality of corrections (attempt 2..k), not only FEAT totals.
 
-## Success criteria (directional)
+## Isolation requirements (mandatory)
 
-- E3-P reduces tokens and/or time on **correction path** vs E3-F without lowering acceptance/security.  
-- E3-F may reduce “lost requirement” / context pollution incidents — count explicitly.  
-- Infra timeouts never counted as product fails.
+Fail-closed: variant, project path, port, validation cwd, acceptance `base_url` must match. Negative regression must remain green (healthy historical C cannot pass a broken E3 arm).
 
-## Deliverables (when authorized to run)
+## Maestro execution
 
-- Frozen E3 manifest + cohort list  
-- Per-arm raw metrics + report  
-- Diff vs C0 reference  
-- Go/no-go for later E-series
+Launch arms with detached runners; do not hold a Cursor turn open for the full cohort.
 
 ## Gate
 
-C0 baseline report signed off → operator authorizes E3 execution → run arms serially on isolated trees (e.g. `C0-E3P`, `C0-E3F`) cloned from the C0 skeleton + same FEAT dataset.
+Clean C0 baseline signed off → operator authorizes E3 → execute arms → report vs C0 reference.
