@@ -1,5 +1,12 @@
-.env
+# Local env / secrets
 autoagents.env
-.venv/
-.aider*
-ssh-*-probe.log
+
+# V2 runtime state (keep structure via gitkeep where needed)
+telemetry/*.jsonl
+state/session_registry.json
+state/evidence/
+state/gates/
+
+# Python
+__pycache__/
+*.pyc
