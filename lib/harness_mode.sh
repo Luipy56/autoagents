@@ -46,7 +46,7 @@ harness_mode_init() {
       else
         effective='legacy'
         fallback=1
-        echo "harness_mode: STANDARD requested but not implemented yet (AGENT_V2_STANDARD_READY!=1) — using LEGACY path" >&2
+        echo "harness_mode: STANDARD requested but not enabled (AGENT_V2_STANDARD_READY!=1) — using LEGACY path" >&2
       fi
       ;;
     review)
@@ -55,7 +55,7 @@ harness_mode_init() {
       else
         effective='legacy'
         fallback=1
-        echo "harness_mode: REVIEW requested but not implemented yet (AGENT_V2_REVIEW_READY!=1) — using LEGACY path" >&2
+        echo "harness_mode: REVIEW requested but not enabled (AGENT_V2_REVIEW_READY!=1) — using LEGACY path" >&2
       fi
       ;;
   esac
