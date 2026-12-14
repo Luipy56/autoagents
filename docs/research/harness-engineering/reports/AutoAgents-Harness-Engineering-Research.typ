@@ -99,73 +99,38 @@
     IO tokens: A stream recovery; B/C collector (reconciled). Time: SERIAL_STATE.
   ]
 
-  v(0.45em)
-  text(weight: "bold", size: 9.5pt, fill: amvara-navy)[The unexpected discovery]
-  v(0.15em)
-  [
-    Minimal initially looked less reliable as complexity grew. Audit showed the last five
-    recorded C FEAT failures came from a fixed *60s* validation timeout; the full *91*
-    backend tests later passed in ~*157s*. The harness treated an infrastructure limit as
-    agent failure. That changed the interpretation of the experiment.
+  v(0.25em)
+  align(center)[
+    #image("executive-abc-bars.png", width: 78%)
   ]
 
-  v(0.4em)
-  text(weight: "bold", size: 9.5pt, fill: amvara-navy)[Independent verification]
-  v(0.15em)
+  v(0.3em)
+  text(weight: "bold", size: 9pt, fill: amvara-navy)[Unexpected discovery · verification · recommendation]
+  v(0.12em)
   [
-    Variant B produced more compact code and more harness FEAT passes, but vs Minimal it used
-    about *#str(data.reductions.B_vs_C_io_more_pct)%* more IO tokens and
-    *#str(data.reductions.B_vs_C_time_more_pct)%* more end-to-end time with the same
-    *9/10* acceptance. Independent AI review stays useful for high-risk changes; evidence
-    does not justify making it mandatory for every FEAT.
+    C’s late FEAT fails were a fixed *60s* pytest timeout (91 tests ~157s later). B used
+    ~*#str(data.reductions.B_vs_C_io_more_pct)%* more IO tokens and
+    ~*#str(data.reductions.B_vs_C_time_more_pct)%* more time vs C at the same *9/10*
+    acceptance — keep independent AI review *conditional*. *C* is the V2 foundation;
+    *B* when risk justifies; *A* fragmentation not justified by available functional eval.
   ]
-
-  v(0.4em)
-  text(weight: "bold", size: 9.5pt, fill: amvara-navy)[Which architecture is better?]
-  v(0.15em)
+  v(0.25em)
   [
-    *C* is the efficiency winner and the recommended V2 foundation. *B* adds conditional
-    verification. *A* showed some stronger security/UX choices, but routine session
-    fragmentation was not justified by the available functional evaluation.
+    *AutoAgents V2 — Adaptive Persistent Harness:* one persistent session per FEAT;
+    deterministic gates; conditional AI review; configurable validation budgets;
+    evidence-based completion; observability; Legacy compatibility. Default minimalist;
+    add orchestration when justified.
   ]
-
-  pagebreak()
-
-  text(weight: "bold", size: 9.5pt, fill: amvara-navy)[Recommended architecture]
-  v(0.15em)
-  [
-    *AutoAgents V2 — Adaptive Persistent Harness:* one persistent primary session per FEAT;
-    mandatory deterministic quality gates; conditional independent AI verification;
-    deterministic admin ops; configurable validation budgets; evidence-based completion;
-    full observability; Legacy compatibility during migration.
-  ]
-  v(0.2em)
-  [
-    Default to the minimalist path; add orchestration when risk, complexity, or weak
-    validation evidence justifies it.
-  ]
-
-  v(0.4em)
+  v(0.25em)
   callout(
     "Scientific qualification",
     [
-      TaskFlow evidence only — not universal proof. Limited acceptance coverage; no billing
-      export; Legacy telemetry recovered retrospectively; post-experiment deploy ops complicate
-      some quality comparisons. Do not claim functional or security equivalence across A/B/C.
-      Do not call independent verification useless. Do not equate token cuts with cash savings.
+      TaskFlow evidence only. Limited acceptance coverage; no billing export; Legacy
+      telemetry recovered retrospectively; post-experiment deploy ops. Do not claim A/B/C
+      functional or security equivalence, nor cash savings from tokens.
+      *Orchestrate execution, not intelligence.*
     ],
   )
-
-  v(0.45em)
-  align(center)[
-    #text(size: 11pt, weight: "bold", fill: amvara-navy)[Orchestrate execution, not intelligence.]
-  ]
-  v(0.15em)
-  align(center)[
-    #text(size: 9pt, fill: amvara-gray)[
-      Less orchestration. More autonomy. Evidence-based verification.
-    ]
-  ]
 
   // --- Supporting detail ---
   section[1. Document control]

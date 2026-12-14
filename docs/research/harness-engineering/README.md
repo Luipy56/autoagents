@@ -22,6 +22,10 @@ This directory preserves the AutoAgents harness investigation. Start with the ex
 | Backend tests passed | 72 | 61 | 91 |
 | External acceptance | 9/10 | 9/10 | 9/10 |
 
+![A/B/C bar chart: IO tokens and end-to-end time](diagrams/executive-abc-bars.png)
+
+*Figure: recorded input+output tokens and end-to-end time (Minimal in red).*
+
 **Unexpected discovery:** C’s late harness FEAT failures were driven by a fixed **60s** pytest timeout; the full 91-test suite later passed in ~157s. The harness treated an infrastructure limit as agent failure.
 
 **Recommendation:** Variant **C** is the efficiency foundation for **AutoAgents V2 — Adaptive Persistent Harness** (persistent session + deterministic gates + *conditional* independent review). Variant B’s extra verification is valuable when risk justifies the ~74.8% higher IO tokens and ~53.6% higher time vs C. Do not equate token cuts with cash savings; do not claim functional or security equivalence across A/B/C.

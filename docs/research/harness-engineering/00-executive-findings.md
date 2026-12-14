@@ -19,6 +19,10 @@ All three architectures used Cursor Auto and developed the same TaskFlow applica
 | Backend tests passed | 72 | 61 | 91 |
 | External acceptance tests | 9/10 | 9/10 | 9/10 |
 
+![A/B/C bar chart: IO tokens and end-to-end time](diagrams/executive-abc-bars.png)
+
+*Figure: recorded input+output tokens (millions) and end-to-end time (minutes). Minimal (C) highlighted.*
+
 **Provenance notes**
 
 - IO tokens: A recovered from stream usage in the SERIAL_STATE window; B/C from collector invocations (reconciled with streams).
