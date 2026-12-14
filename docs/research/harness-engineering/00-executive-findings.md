@@ -1,0 +1,92 @@
+# Executive findings
+
+Readers should understand what we discovered, why it matters, and which architecture we recommend before the detailed methodology.
+
+**Primary experiment:** `taskflow-serial-20261214T104301Z`  
+**Numbers below** were checked against `data/FINAL_METRICS.md`, `data/recovered_from_streams_by_window.json`, `data/SERIAL_STATE.json`, and `08-functional-evaluation.md`.
+
+## Main finding
+
+**Reducing harness complexity reduced recorded input and output token consumption by 58.3%, end-to-end execution time by 54.3%, and unique sessions by 66.7%, while maintaining the same observed external acceptance score.**
+
+All three architectures used Cursor Auto and developed the same TaskFlow application from equivalent starting conditions.
+
+| Metric | Legacy | Persistent + Tester | Minimal |
+|---|---:|---:|---:|
+| Input + output tokens | 2,768,162 | 2,015,793 | 1,153,440 |
+| Execution time | 94.2 min | 66.1 min | 43.0 min |
+| Unique sessions | 36 | 25 | 12 |
+| Backend tests passed | 72 | 61 | 91 |
+| External acceptance tests | 9/10 | 9/10 | 9/10 |
+
+**Provenance notes**
+
+- IO tokens: A recovered from stream usage in the SERIAL_STATE window; B/C from collector invocations (reconciled with streams).
+- Execution time: SERIAL_STATE start/end (A 1h 34m 11s ≈ 94.2 min; B 1h 06m 03s ≈ 66.1 min; C 43m 00s).
+- Unique sessions: A ≈ stream files in window (36); B/C from collector unique sessions (25 / 12). Window stream files for B were 28 (usage events); the executive table uses the collector unique-session count.
+- Backend tests / acceptance: audit-time frozen suite (`08-functional-evaluation.md`).
+
+## The unexpected discovery
+
+The minimalist architecture initially appeared to lose reliability as project complexity increased.
+
+The independent audit demonstrated that its final five recorded FEAT failures in the serial experiment were caused by a fixed 60-second validation timeout.
+
+Its complete suite of 91 backend tests subsequently passed in approximately 157 seconds.
+
+The harness was incorrectly interpreting validation infrastructure limitations as agent failures.
+
+This discovery fundamentally changed our interpretation of the experiment.
+
+## Independent verification
+
+The persistent architecture with an independent tester produced more compact code and reported more completed FEATs.
+
+However, compared with the minimalist architecture, it required approximately 74.8% more recorded input and output tokens and 53.6% more end-to-end execution time without demonstrating a higher external acceptance score.
+
+Independent AI verification remains potentially valuable, particularly for sensitive or high-risk changes, but the available evidence does not justify making it mandatory for every FEAT.
+
+## Which architecture is better?
+
+Variant C is the observed efficiency winner and the recommended foundation for AutoAgents V2.
+
+Variant B provides useful additional verification capabilities that should be available conditionally.
+
+Variant A demonstrated some stronger security and user experience decisions, but its routine session fragmentation and orchestration overhead were not justified by a corresponding improvement in the available functional evaluation.
+
+## Recommended architecture
+
+**AutoAgents V2 — Adaptive Persistent Harness**
+
+- One persistent primary session per FEAT.
+- Mandatory deterministic quality gates.
+- Conditional independent AI verification.
+- Deterministic administrative operations.
+- Configurable validation budgets.
+- Evidence-based completion criteria.
+- Complete observability.
+- Legacy compatibility during migration.
+
+Use the minimalist architecture by default and introduce additional orchestration when justified by risk, complexity, or insufficient validation evidence.
+
+## Scientific qualification
+
+These findings represent empirical evidence from the TaskFlow benchmark, not universal proof.
+
+The external acceptance suite had limited coverage, monetary billing data was unavailable, Legacy telemetry was recovered retrospectively, and post-experiment deployment interventions complicate some quality comparisons.
+
+Do not claim that all three implementations are functionally equivalent or equally secure.
+
+Do not claim that independent verification is useless.
+
+Do not equate token reductions with confirmed monetary savings.
+
+Present the recommendation as the strongest architectural direction supported by the available evidence, pending further validation.
+
+## Closing principle
+
+**Orchestrate execution, not intelligence.**
+
+AutoAgents should provide persistence, reliability, testing, recovery, security and observability while avoiding unnecessary interference with the model's problem-solving capabilities.
+
+Less orchestration. More autonomy. Evidence-based verification.

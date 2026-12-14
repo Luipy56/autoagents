@@ -22,11 +22,14 @@
 Relative to A (Legacy):
 
 - B: IO tokens −27.2%; time −29.9%
-- C: IO tokens −58.3%; time −54.3%
+- C: IO tokens −58.3%; time −54.3%; unique sessions −66.7% (12 vs 36)
 
 Relative to B:
 
 - C: IO tokens −42.8%; time −34.9%
+- Equivalently, B vs C: IO tokens +74.8%; time +53.6% (same acceptance 9/10)
+
+See also [00-executive-findings.md](00-executive-findings.md).
 
 ## Important qualifications
 

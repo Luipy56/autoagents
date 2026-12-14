@@ -1,5 +1,7 @@
 # Research background and motivation
 
+> **Read first:** [00-executive-findings.md](00-executive-findings.md) (and the README executive block). This chapter is motivation and research questions only.
+
 ## Origin
 
 The investigation was initiated after Lance Martin's engineering article **Unhobbling Agent Harnesses** (Anthropic / claude.dev, December 2026). The article argues that harness structure that patched older model weaknesses can become cost without benefit as models improve, and that teams should remove obsolete verification rituals, redundant reviews, and over-prescriptive workflows.

@@ -14,40 +14,55 @@
   "metrics": {
     "A": {
       "e2e": "1h 34m 11s",
+      "e2e_min": 94.2,
       "inv": 36,
+      "sessions": 36,
       "in": 2423600,
       "out": 344562,
       "io": 2768162,
       "cache_read": 19441664,
       "reason": 54675,
-      "feat": "4/12"
+      "feat": "4/12",
+      "backend_tests": 72,
+      "acceptance": "9/10"
     },
     "B": {
       "e2e": "1h 06m 03s",
+      "e2e_min": 66.1,
       "inv": 28,
+      "sessions": 25,
       "in": 1822088,
       "out": 193705,
       "io": 2015793,
       "cache_read": 11284096,
       "reason": 42909,
-      "feat": "9/12"
+      "feat": "9/12",
+      "backend_tests": 61,
+      "acceptance": "9/10"
     },
     "C": {
       "e2e": "43m 00s",
+      "e2e_min": 43.0,
       "inv": 12,
+      "sessions": 12,
       "in": 1019792,
       "out": 133648,
       "io": 1153440,
       "cache_read": 8190720,
       "reason": 3499,
-      "feat": "7/12"
+      "feat": "7/12",
+      "backend_tests": 91,
+      "acceptance": "9/10"
     }
   },
   "reductions": {
     "C_vs_A_io_pct": 58.3,
     "C_vs_A_time_pct": 54.3,
+    "C_vs_A_sessions_pct": 66.7,
     "B_vs_A_io_pct": 27.2,
-    "B_vs_A_time_pct": 29.9
+    "B_vs_A_time_pct": 29.9,
+    "B_vs_C_io_more_pct": 74.8,
+    "B_vs_C_time_more_pct": 53.6
   },
   "acceptance": "9/10 for A, B, and C (audit-time frozen suite)",
   "fictional": false
