@@ -122,9 +122,28 @@
     IO tokens: A stream recovery; B/C collector (reconciled). Time: SERIAL_STATE.
   ]
 
-  v(0.25em)
+  v(0.2em)
   align(center)[
-    #image("executive-abc-bars.png", width: 78%)
+    #image("executive-abc-bars.png", width: 72%)
+  ]
+
+  v(0.35em)
+  text(weight: "bold", size: 9.5pt, fill: amvara-navy)[Code quality comparison]
+  v(0.1em)
+  [
+    Quantitative counts and qualitative observations are separated on purpose.
+    Do not invent composite scores; LOC and test counts are *not* software quality.
+  ]
+  v(0.2em)
+  align(center)[
+    #image("executive-code-quality.png", width: 96%)
+  ]
+  v(0.15em)
+  text(size: 8pt)[
+    *A:* stronger observed security/UX, but ~2,039-line monolithic `App.tsx`.
+    *B:* most compact + modular; no frontend tests in the audited package.
+    *C:* modular + largest backend suite without an independent AI reviewer.
+    Extra AI orchestration did not show a consistent code-quality gain.
   ]
 
   v(0.3em)
@@ -182,72 +201,39 @@
     authority toward deterministic harness gates.
   ]
 
-  section[4. Extended metrics]
+  section[4. Efficiency metrics (summary)]
   data-table(
     ([Metric], [A], [B], [C]),
     (
-      ([End-to-end (SERIAL_STATE)], data.metrics.A.e2e, data.metrics.B.e2e, data.metrics.C.e2e),
-      ([Window stream files], str(data.metrics.A.inv), str(data.metrics.B.inv), str(data.metrics.C.inv)),
+      ([End-to-end], data.metrics.A.e2e, data.metrics.B.e2e, data.metrics.C.e2e),
       ([Unique sessions], str(data.metrics.A.sessions), str(data.metrics.B.sessions), str(data.metrics.C.sessions)),
-      ([Input tokens], [2,423,600], [1,822,088], [1,019,792]),
-      ([Output tokens], [344,562], [193,705], [133,648]),
-      ([Cache read (not in IO)], [19,441,664], [11,284,096], [8,190,720]),
-      ([Reasoning], [54,675], [42,909], [3,499]),
+      ([Input + output], [2,768,162], [2,015,793], [1,153,440]),
       ([Harness FEAT pass], data.metrics.A.feat, data.metrics.B.feat, data.metrics.C.feat),
     ),
-    (2.2fr, 1fr, 1fr, 1fr),
+    (2.0fr, 1fr, 1fr, 1fr),
   )
 
-  pagebreak()
-
-  section[5. Quality findings]
+  section[5. Quality / hypotheses / V2]
   list(
-    [Harness FEAT pass (A 4/12, B 9/12, C 7/12) ≠ functional ranking: acceptance #data.acceptance.],
-    [Fixed 60s pytest timeout biased late FEATs (C FEAT-008..012 especially).],
-    [Independent AI verification is optional, not mandatory, on current evidence.],
-    [Shared CSV acceptance fixture defect hit all variants. Post-experiment manual deploy fixes are ops, not agent credit.],
+    [Harness FEAT pass ≠ functional ranking: acceptance #data.acceptance.],
+    [Fixed 60s pytest timeout biased late FEATs (esp. C FEAT-008..012).],
+    [Independent AI verification optional on current evidence.],
+    [Hypothesis "more sessions ⇒ better software" not supported.],
   )
-
-  section[6. Hypotheses]
+  v(0.2em)
   data-table(
-    ([Hypothesis], [Assessment], [Note]),
-    (
-      ([Legacy adds overhead], [Supported (efficiency)], [A slowest / most IO]),
-      ([Persistent sessions help], [Tentatively supported], [B/C better efficiency]),
-      ([Independent AI verify always], [Not mandatory], [Acceptance parity]),
-      ([Minimal fails with complexity], [Challenged], [Timeout explanation]),
-      ([More sessions ⇒ better software], [Not supported], [A most sessions]),
-    ),
-    (2.0fr, 1.35fr, 1.6fr),
-  )
-
-  section[7. V2 modes (recommendation only)]
-  data-table(
-    ([Mode], [Basis]),
+    ([V2 mode], [Basis]),
     (
       ([STANDARD], [From C: persistent session + deterministic gates]),
-      ([REVIEW], [From B: + independent reviewer on deterministic triggers]),
-      ([LEGACY], [Keep fragmented loop for compatibility / benchmarks]),
+      ([REVIEW], [From B: + independent reviewer on triggers]),
+      ([LEGACY], [Compatibility / future benchmarks]),
     ),
     (1fr, 2.4fr),
   )
-  v(0.2em)
+  v(0.15em)
   [
-    *This milestone documents V2; it does not implement it.* Gates must not accept
-    "agent claimed done". Validation budgets must scale with suite size.
+    *Documents V2 only; does not implement it.* Limitations: few runs; one domain; no billing
+    export; retrospective A telemetry; limited acceptance; post-experiment deploy ops.
+    Full docs: #link(data.docs_url)[docs/research/harness-engineering] · ZIP on ticket \##data.ticket.
   ]
-
-  section[8. Limitations]
-  [
-    Few comparable runs; one app domain; Cursor Auto routing opacity; serial-order confound;
-    no billing export; retrospective A telemetry; limited acceptance coverage; post-experiment
-    deploy ops; no full ablation; no security certification; no statistical significance.
-  ]
-
-  section[9. Documentation index]
-  kv-table((
-    ([Executive MD], raw("00-executive-findings.md")),
-    ([Docs URL], link(data.docs_url)[#data.docs_url]),
-    ([Evidence ZIP], raw("autoagents-harness-engineering-research-docs.zip")),
-  ))
 })

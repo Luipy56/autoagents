@@ -43,6 +43,10 @@ Full stack table: [00-executive-findings.md](00-executive-findings.md#harness-st
 
 *Figure: recorded input+output tokens and end-to-end time (Minimal in red).*
 
+![Code quality comparison](diagrams/executive-code-quality.png)
+
+*Figure: code-quality comparison — quantitative counts (left) vs qualitative observations (right). Not a composite quality score.*
+
 **Unexpected discovery:** C’s late harness FEAT failures were driven by a fixed **60s** pytest timeout; the full 91-test suite later passed in ~157s. The harness treated an infrastructure limit as agent failure.
 
 **Recommendation:** Variant **C** is the efficiency foundation for **AutoAgents V2 — Adaptive Persistent Harness** (persistent session + deterministic gates + *conditional* independent review). Variant B’s extra verification is valuable when risk justifies the ~74.8% higher IO tokens and ~53.6% higher time vs C. Do not equate token cuts with cash savings; do not claim functional or security equivalence across A/B/C.

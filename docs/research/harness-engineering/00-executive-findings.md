@@ -46,6 +46,29 @@ All three architectures used Cursor Auto and developed the same TaskFlow applica
 
 *Figure: recorded input+output tokens (millions) and end-to-end time (minutes). Minimal (C) highlighted.*
 
+### Code quality comparison (not a quality score)
+
+Quantitative counts and qualitative observations are shown separately. Do not invent composite scores; do not equate LOC or test quantity with software quality.
+
+| Metric | A | B | C |
+|---|---:|---:|---:|
+| Application lines of code | 6,572 | 5,366 | 7,189 |
+| Backend tests passed | 72 | 61 | 91 |
+| Frontend test files | 6 | 0 | 1 |
+| External acceptance tests | 9/10 | 9/10 | 9/10 |
+| Frontend modularity | Low | High | High |
+| Code conciseness | Medium | High | Medium |
+| Observed authentication security | Best | Moderate | Moderate |
+| Observed UX | Best | Moderate | Partially evaluated |
+
+![Code quality comparison chart](diagrams/executive-code-quality.png)
+
+- **A:** Stronger observed security and UX, but monolithic ~2,039-line `App.tsx` and higher orchestration overhead.
+- **B:** Most compact code and good modularity; no frontend test suite in the audited package.
+- **C:** Good modular architecture and largest backend test suite, with no independent AI reviewer.
+
+**Quality conclusion:** Extra AI orchestration did not show a consistent code-quality gain. Minimal stayed competitive with −58.3% IO tokens and −54.3% time vs Legacy.
+
 **Provenance notes**
 
 - IO tokens: A recovered from stream usage in the SERIAL_STATE window; B/C from collector invocations (reconciled with streams).
