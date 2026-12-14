@@ -76,15 +76,20 @@ Correct defects discovered in `taskflow-serial-20261214T104301Z` **before** laun
 |-----|------------------|---------------|--------------------------|-----------------|
 | **E1 Prompt simplification** | Coder prompt length / emphasis only | C session policy, tools, gates, model, FEATs | Shorter prompts may cut tokens; must not drop acceptance/security | Tokens, time, acceptance, security smoke |
 | **E2 Instruction ablation** | Remove one instruction *class* at a time (e.g. “prescribe reasoning”) | Same as E1 | Some instructions are redundant; security/quality constraints are not | Same + qualitative diff review |
-| **E3 Persistent vs fresh (within C family)** | Resume same chat vs new chat **per FEAT** | Prompt pack, gates, model | Persistence lowers tokens/time; fresh may reduce context pollution | Tokens, time, sessions, acceptance, recovery fails |
+| **E3 Persistent vs fresh (within C family)** | Resume same chat vs **new chat during corrections within the same FEAT** (not cross-FEAT context sharing) | Prompt pack, gates, model | Persistence lowers tokens/time on retries; fresh may reduce context pollution | Tokens, time, sessions, acceptance, recovery fails |
 | **E4 Context management** | Explicit context trim / summary / file-pointer policy | Persistence setting from best of E3 | Managed context beats naive long chat | Tokens, cache, acceptance, “lost requirement” incidents |
 | **E5 Redundant verification** | Remove or keep an extra self-check ritual inside C | Persistence + prompt from prior winners | Extra AI self-check may not pay for itself | Tokens, time, acceptance, escaped bugs |
 | **E6 Conditional independent reviewer** | Off vs on-trigger vs always-on (B-like) **on top of C** | C base | Always-on review costs more without acceptance gain; triggers catch high-risk | Tokens, time, acceptance, security findings |
 | **E7 Model autonomy** | Fewer harness interrupts / tool denials / step splits | C + best prompt | More autonomy improves speed; risk of drift without gates | Time, cycles, gate fails, acceptance |
 | **E8 Deterministic admin ops** | Queue/archive/commit stamps by script vs AI closer/committer | C implementer session | Scripts reduce tokens with no acceptance loss | Tokens, sessions, commit hygiene |
 
-**Suggested sequence:** D-fixes → **E3** (session) → **E1/E2** (prompts) → **E4** (context) → **E5/E6** (verification) → **E8** (admin) → **E7** (autonomy).  
-Rationale: session and evaluator integrity dominate cost; prompts next; verification/admin last so they build on a stable C baseline.
+**Suggested sequence:** D-fixes → **fresh defect-corrected C reference baseline** → **E3** (session) → **E1/E2** (prompts) → **E4** (context) → **E5/E6** (verification) → **E8** (admin) → **E7** (autonomy).  
+Rationale: evaluator integrity first; then re-baseline C under the fixed evaluator (historical serial scores are **not** directly comparable); then one-variable experiments.
+
+### Methodological locks (operator 2026-12-14)
+
+1. **E3** = persistent vs fresh sessions during **corrections within the same FEAT**. It must **not** introduce context sharing between unrelated FEATs.  
+2. **Fresh C baseline required** after D1–D5 before any optimization comparison. The improved evaluator changes measurement; do not compare new runs to historical 9/10 / token tables as if identical.
 
 ### What we will not do yet
 
@@ -132,12 +137,13 @@ Keep `docs/v2/PHASE2_REPORT.md` on `feat/autoagents-v2` as the implementation sn
 
 - [x] Pause V2 implementation (preserve branch)  
 - [x] Experimental roadmap (this file)  
-- [ ] Phase 1 defect fixes in lab (next authorization to *execute*)  
-- [ ] Launch E-series experiments (only after defect gate + explicit go)  
+- [x] Phase 1 defect fixes in lab (D1–D5) — see `reports/defect-fixes/` on test.ldeluipy.es  
+- [ ] Fresh defect-corrected **C reference baseline** (required before E-series)  
+- [ ] Launch E-series experiments (only after baseline + explicit go)  
 
 ---
 
 ## Immediate next ask for the operator
 
-Authorize **Phase 1 lab defect fixes (D1–D5)** on `test.ldeluipy.es` only.  
-Do **not** authorize new full serial A/B/C or production V2 work until that gate passes.
+Authorize a **fresh C reference baseline** under the defect-corrected evaluator (lab only).  
+Do **not** launch E-series, merge V2, or touch production AutoAgents until that baseline is recorded.

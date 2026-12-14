@@ -125,3 +125,9 @@ Next work is **lab-first** on `test.ldeluipy.es`: fix evaluator defects, then co
 - Chapters 01–15: deep dive  
 - V2 Phase 1 plan (kept for later): [v2-phase1/](v2-phase1/)  
 - AMVARA PDF: [reports/AutoAgents-Harness-Engineering-Research.pdf](reports/AutoAgents-Harness-Engineering-Research.pdf)
+
+## Next research
+
+Phase 1 lab defect fixes (D1–D5) are done on `test.ldeluipy.es` (see [lab-defect-fixes/](lab-defect-fixes/)).
+**Next:** fresh defect-corrected **C reference baseline**, then E-series one-variable experiments.
+Do not compare new runs directly to historical serial scores. V2 remains paused.
