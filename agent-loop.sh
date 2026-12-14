@@ -512,9 +512,33 @@ committer_notify_github_issues_if_new_commit() {
 # Only invoke agent if condition is true and prompt file exists.
 # Usage: run_agent "description" "condition_cmd" "prompt_relative_path" "message" [step_key]
 # step_key selects per-step timeout (testing, feat, coding, …); default "default".
+# V2-008 telemetry helper (never invents token zeros).
+emit_invocation_telemetry() {
+  local step="$1" exit_code="$2" duration_ms="$3" session_id="${4:-}" session_event="${5:-none}" feat_id="${6:-}"
+  local inv fail_extra=()
+  inv="$(python3 -c 'import uuid; print(uuid.uuid4())' 2>/dev/null || echo "inv-$(date +%s)")"
+  if ((exit_code == 124)); then
+    fail_extra=(--timed-out --failure-class agent_timeout)
+  fi
+  python3 "${SCRIPTDIR}/lib/telemetry.py" \
+    --feat-id "${feat_id}" \
+    --harness-mode "${AGENT_HARNESS_MODE_EFFECTIVE:-legacy}" \
+    --step "$step" \
+    --provider cursor \
+    --requested-model "${AGENT_CURSOR_MODEL:-default}" \
+    --session-id "${session_id}" \
+    --session-event "${session_event}" \
+    --invocation-id "$inv" \
+    --duration-ms "$duration_ms" \
+    --exit-code "$exit_code" \
+    "${fail_extra[@]}" \
+    >/dev/null 2>&1 || true
+}
+
 run_agent() {
   local desc="$1" cond="$2" prompt="$3" msg="$4"
   local step="${5:-default}"
+  local resume_session="${6:-}"
   local p="${SCRIPTDIR}/${prompt}"
   if [[ ! -f "$p" ]]; then
     echo "----- $desc (skip: missing prompt $prompt — see docs/agent-loop.md)"
@@ -529,11 +553,23 @@ run_agent() {
     echo "starting cursor-agent with prompt: $prompt"
     echo "msg: $msg"
     echo "---"
+    local _t0 _t1 _ms _ca_rc
+    _t0=$(date +%s)
     set +e
     echo "cursor-agent model: ${AGENT_CURSOR_MODEL} (AGENT_CURSOR_MODEL)" >&2
-    invoke_cursor_agent "$step" --model "$AGENT_CURSOR_MODEL" --yolo -p "$prompt" "$msg"
-    local _ca_rc=$?
+    if [[ -n "$resume_session" ]]; then
+      echo "cursor-agent resume session: $resume_session" >&2
+      invoke_cursor_agent "$step" --model "$AGENT_CURSOR_MODEL" --resume "$resume_session" --yolo -p "$prompt" "$msg"
+    else
+      invoke_cursor_agent "$step" --model "$AGENT_CURSOR_MODEL" --yolo -p "$prompt" "$msg"
+    fi
+    _ca_rc=$?
     set -e
+    _t1=$(date +%s)
+    _ms=$(( (_t1 - _t0) * 1000 ))
+    local _sev=created
+    [[ -n "$resume_session" ]] && _sev=continued
+    emit_invocation_telemetry "$step" "$_ca_rc" "$_ms" "$resume_session" "$_sev"
     if ((_ca_rc == 124)); then
       echo "----- $desc: cursor-agent TIMED OUT (wall-clock limit; continuing loop — non-fatal)" >&2
       echo "----- $desc: if a task stayed TESTING-/WIP-, the next cycle will retry or finish it" >&2
@@ -956,9 +992,54 @@ step_committer() {
   committer_notify_github_issues_if_new_commit "$head_before"
 }
 
+# V2-005 / V2-007 STANDARD (+ optional REVIEW) cycle — deterministic prep, one primary session.
+run_standard_cycle() {
+  local prep resume_id="" feat_id="" review_needed=0
+  echo "----- STANDARD cycle $(date "+%Y-%m-%d %H:%M:%S")"
+  prep=$(python3 "${SCRIPTDIR}/lib/standard_cycle.py" \
+    --task-dir "$TASKDIR" \
+    --repo-root "$REPO_ROOT" \
+    --script-dir "$SCRIPTDIR") || true
+  echo "$prep" | python3 -m json.tool >/dev/null 2>&1 || true
+  if echo "$prep" | grep -q '"action": "idle"'; then
+    echo "----- STANDARD: idle (no FEAT/NEW/WIP)"
+    return 0
+  fi
+  feat_id=$(echo "$prep" | python3 -c 'import sys,json; print(json.load(sys.stdin).get("feat_id",""))' 2>/dev/null || true)
+  resume_id=$(echo "$prep" | python3 -c 'import sys,json; s=json.load(sys.stdin).get("session") or {}; print(s.get("session_id") or "")' 2>/dev/null || true)
+  if echo "$prep" | grep -q '"review_required": true'; then
+    review_needed=1
+  fi
+  # Primary persistent implementer (STANDARD prompt).
+  if [[ -n "$resume_id" && "$resume_id" != local-unavailable-* ]]; then
+    run_agent "STANDARD feature coder" "true" "010-feature-coder-standard.md" \
+      "Continue FEAT ${feat_id}. Implement, self-test, and fix. Deterministic validation runs outside this chat." \
+      "feat" "$resume_id"
+  else
+    run_agent "STANDARD feature coder (fresh — session unavailable)" "true" "010-feature-coder-standard.md" \
+      "Implement FEAT ${feat_id}. Session registry had no resumable Cursor chat." \
+      "feat"
+  fi
+  # Re-run validation + gate after agent work.
+  python3 "${SCRIPTDIR}/lib/standard_cycle.py" \
+    --task-dir "$TASKDIR" \
+    --repo-root "$REPO_ROOT" \
+    --script-dir "$SCRIPTDIR" >/dev/null || true
+  # V2-007: conditional independent reviewer (REVIEW effective, or triggers fired while REVIEW ready).
+  if [[ "${AGENT_HARNESS_MODE_EFFECTIVE}" == "review" || ( "$review_needed" == "1" && "${AGENT_V2_REVIEW_READY:-0}" == "1" ) ]]; then
+    run_agent "REVIEW independent tester" "true" "020-test.md" \
+      "Independent review for FEAT ${feat_id}. Produce structured findings. Do not implement unless asked." \
+      "testing"
+  fi
+  # V2-006: deterministic admin — no AI closer/committer on STANDARD.
+  if [[ "${AGENT_V2_DETERMINISTIC_COMMIT:-0}" == "1" ]]; then
+    bash "${SCRIPTDIR}/lib/deterministic_commit.sh" "$REPO_ROOT" "chore(agents): deterministic stamp (V2-013)" || true
+  fi
+}
+
 run_full_cycle() {
   echo "$(date)"
-  # Re-read mode each cycle (env may change without restart).
+  # Re-read mode each cycle (env may change without restart). V2-009: registry file persists across restarts.
   harness_mode_init
   harness_mode_log
   step_log_reviewer
@@ -966,9 +1047,8 @@ run_full_cycle() {
   step_marketing_repos
   step_enhancement_reviewer
   step_quality_monitor
-  # V2-001: only LEGACY pipeline is wired. STANDARD/REVIEW share this path via fallback.
-  if ! harness_mode_use_legacy_pipeline; then
-    echo "harness_mode: non-legacy effective mode '${AGENT_HARNESS_MODE_EFFECTIVE}' has no dedicated cycle yet — aborting cycle" >&2
+  if [[ "${AGENT_HARNESS_MODE_EFFECTIVE}" == "standard" || "${AGENT_HARNESS_MODE_EFFECTIVE}" == "review" ]]; then
+    run_standard_cycle
     return 0
   fi
   local i=0
@@ -1032,9 +1112,14 @@ Environment (see agents/IFNEWMUST.md and agents/autoagents.env.example):
   AGENT_COMMITTER_USE_CURSOR   If 1 (default), run 040-committer via cursor-agent when there are non-stamp changes.
   AGENT_001_LOCAL_LOG_REVIEWER  If not 0 (default 1), never invoke cursor-agent for 001 when only Docker log heuristics fired and GitHub is clean.
   AGENT_CURSOR_MODEL               cursor-agent --model id (default: default = Cursor Auto; pin required — without --model the CLI can bill grok-4.7-high).
-  AGENT_HARNESS_MODE               V2 mode: legacy|standard|review (default: legacy). STANDARD/REVIEW fall back to LEGACY until AGENT_V2_*_READY=1.
-  AGENT_V2_STANDARD_READY          Set 1 when STANDARD path is implemented (default: 0).
-  AGENT_V2_REVIEW_READY            Set 1 when REVIEW path is implemented (default: 0).
+  AGENT_HARNESS_MODE               V2 mode: legacy|standard|review (default: legacy). STANDARD/REVIEW need AGENT_V2_*_READY=1 or they fall back to LEGACY.
+  AGENT_V2_STANDARD_READY          Set 1 to enable STANDARD cycle (default: 0; keep 0 in production).
+  AGENT_V2_REVIEW_READY            Set 1 to enable REVIEW cycle (default: 0; keep 0 in production).
+  AGENT_TELEMETRY_DIR              V2-008 JSONL directory (default agents/telemetry).
+  AGENT_VALIDATION_CONFIG          V2-003 validation JSON path.
+  AGENT_SESSION_REGISTRY           V2-002 session registry JSON path.
+  AGENT_V2_FORCE_REVIEW            Force independent review trigger (1).
+  AGENT_V2_DETERMINISTIC_COMMIT    STANDARD stamp commits via V2-013 (1).
   AGENT_CURSOR_TIMEOUT             If 0, no wall-clock limit on cursor-agent (default: on).
   AGENT_CURSOR_TIMEOUT_MINUTES     Default max minutes per step (default: 25).
   AGENT_TESTER_TIMEOUT_MINUTES     Tester step limit (default: 32).
