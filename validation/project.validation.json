@@ -1,0 +1,12 @@
+{
+  "schema": "autoagents.validation_config.v1",
+  "default_timeout_sec": 120,
+  "budget_sec": 600,
+  "commands": [
+    {
+      "command": "python3 lib/tests/test_v2_unit.py --quick-syntax",
+      "timeout_sec": 60,
+      "mandatory": true
+    }
+  ]
+}
