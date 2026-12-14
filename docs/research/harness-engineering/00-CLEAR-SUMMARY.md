@@ -22,6 +22,9 @@ Does AutoAgents’ multi-agent loop help on Cursor Auto, or mostly spend tokens/
 **B** cost more than **C** and did not beat 9/10.  
 Some late **C** “fails” were a **60s test timeout**, not “minimal can’t scale.”
 
-## Decision
+## Decision (updated)
 
-Default toward **C-like** (one persistent session per FEAT + automatic gates); AI review only when risk justifies it; keep Legacy for compatibility. V2 not in production yet.
+**Pause** V2 coding on `feat/autoagents-v2` (branch kept).  
+**Lab next:** use **C** as reference, **A/B** as historical controls; fix evaluator defects; then one-variable experiments (prompts, sessions, context, verification, autonomy, deterministic admin). Do not assume C is maximal.  
+
+Roadmap: [16-experimental-roadmap.md](16-experimental-roadmap.md).

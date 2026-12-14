@@ -111,9 +111,17 @@ V2 Phase 1 plan (no production deploy): [v2-phase1/](v2-phase1/).
 
 ---
 
+## Next research (V2 coding paused)
+
+AutoAgents V2 implementation on `feat/autoagents-v2` is **paused and preserved**.  
+Next work is **lab-first** on `test.ldeluipy.es`: fix evaluator defects, then controlled experiments with **C as reference** (A/B historical controls).
+
+→ **[16-experimental-roadmap.md](16-experimental-roadmap.md)** (read before launching any new benchmark)
+
 ## More detail
 
 - Short page: [00-CLEAR-SUMMARY.md](00-CLEAR-SUMMARY.md)  
 - Longer English findings (legacy file): [00-executive-findings.md](00-executive-findings.md)  
 - Chapters 01–15: deep dive  
+- V2 Phase 1 plan (kept for later): [v2-phase1/](v2-phase1/)  
 - AMVARA PDF: [reports/AutoAgents-Harness-Engineering-Research.pdf](reports/AutoAgents-Harness-Engineering-Research.pdf)
