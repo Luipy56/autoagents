@@ -47,6 +47,11 @@ AGENT_ENABLE_LOG_MONITOR="${AGENT_ENABLE_LOG_MONITOR:-0}"
 AGENT_ENABLE_007="${AGENT_ENABLE_007:-0}"
 AGENT_LOG_PATH="${AGENT_LOG_PATH:-}"
 
+# V2-001 mode switch (default legacy). STANDARD/REVIEW fall back until ready flags flip.
+# shellcheck source=lib/harness_mode.sh
+source "${SCRIPTDIR}/lib/harness_mode.sh"
+harness_mode_init
+
 cd "$SCRIPTDIR" || exit 1
 
 have_cursor_agent() {
@@ -953,11 +958,19 @@ step_committer() {
 
 run_full_cycle() {
   echo "$(date)"
+  # Re-read mode each cycle (env may change without restart).
+  harness_mode_init
+  harness_mode_log
   step_log_reviewer
   step_log_monitor
   step_marketing_repos
   step_enhancement_reviewer
   step_quality_monitor
+  # V2-001: only LEGACY pipeline is wired. STANDARD/REVIEW share this path via fallback.
+  if ! harness_mode_use_legacy_pipeline; then
+    echo "harness_mode: non-legacy effective mode '${AGENT_HARNESS_MODE_EFFECTIVE}' has no dedicated cycle yet — aborting cycle" >&2
+    return 0
+  fi
   local i=0
   local has_feat
   while (( i < 5 )); do
@@ -1019,6 +1032,9 @@ Environment (see agents/IFNEWMUST.md and agents/autoagents.env.example):
   AGENT_COMMITTER_USE_CURSOR   If 1 (default), run 040-committer via cursor-agent when there are non-stamp changes.
   AGENT_001_LOCAL_LOG_REVIEWER  If not 0 (default 1), never invoke cursor-agent for 001 when only Docker log heuristics fired and GitHub is clean.
   AGENT_CURSOR_MODEL               cursor-agent --model id (default: default = Cursor Auto; pin required — without --model the CLI can bill grok-4.7-high).
+  AGENT_HARNESS_MODE               V2 mode: legacy|standard|review (default: legacy). STANDARD/REVIEW fall back to LEGACY until AGENT_V2_*_READY=1.
+  AGENT_V2_STANDARD_READY          Set 1 when STANDARD path is implemented (default: 0).
+  AGENT_V2_REVIEW_READY            Set 1 when REVIEW path is implemented (default: 0).
   AGENT_CURSOR_TIMEOUT             If 0, no wall-clock limit on cursor-agent (default: on).
   AGENT_CURSOR_TIMEOUT_MINUTES     Default max minutes per step (default: 25).
   AGENT_TESTER_TIMEOUT_MINUTES     Tester step limit (default: 32).

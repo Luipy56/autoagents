@@ -185,6 +185,9 @@ When you (the adapting agent) run against a new project, your deliverable is:
 | Variable | Meaning |
 |----------|---------|
 | `AGENT_CURSOR_MODEL` | cursor-agent `--model` (default `default` = Auto). **Required pin** — without `--model` the CLI can silently bill `grok-4.7-high`. |
+| `AGENT_HARNESS_MODE` | V2 mode: `legacy` (default) \| `standard` \| `review`. Until STANDARD/REVIEW are implemented, non-legacy requests fall back to the LEGACY pipeline with a log line. |
+| `AGENT_V2_STANDARD_READY` | Set `1` only after V2-005 lands (default `0`). |
+| `AGENT_V2_REVIEW_READY` | Set `1` only after V2-007 lands (default `0`). |
 | `AGENT_GH_REPO` | `owner/repo` for issues |
 | `AGENT_DOCKER_CONTAINERS` | Space-separated names for log heuristics |
 | `AGENT_INTEGRATION_BRANCH` | Day-to-day branch (often `development`) |
