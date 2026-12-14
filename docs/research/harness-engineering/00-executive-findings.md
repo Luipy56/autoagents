@@ -5,6 +5,29 @@ Readers should understand what we discovered, why it matters, and which architec
 **Primary experiment:** `taskflow-serial-20261214T104301Z`  
 **Numbers below** were checked against `data/FINAL_METRICS.md`, `data/recovered_from_streams_by_window.json`, `data/SERIAL_STATE.json`, and `08-functional-evaluation.md`.
 
+## Harness stack differences (A / B / C)
+
+All three variants used the **same** product target (TaskFlow FEAT set), the **same** Cursor Auto model route, and equivalent starting trees. What changed was only the **AutoAgents orchestration stack** around the agent — not the application stack (FastAPI / React / SQLite) and not the FEAT backlog.
+
+| | **A — Legacy** | **B — Persistent + Tester** | **C — Minimal** |
+|---|---|---|---|
+| **Idea** | Stock AutoAgents loop | Keep a coder brain; keep a separate AI reviewer | One brain per FEAT; harness validates |
+| **Lab driver** | `harness_a.py` → stock `agent-loop.sh` steps | `harness_b.py` | `harness_c.py` |
+| **Cursor sessions per FEAT** | Many **fresh** sessions (role-fragmented) | **One persistent coder** session + **separate AI tester** sessions | **One persistent** session only |
+| **Who implements** | Feature coder (+ handoff + WIP coder roles) | Persistent coder | Same single session |
+| **Who tests (AI)** | Stock independent tester agent | Independent AI tester (mandatory in path) | **No** mandatory independent AI tester (self-test inside the session) |
+| **Who closes / commits** | Closing reviewer + committer agents (fresh sessions) | Dropped as routine AI roles for the FEAT path | Dropped as routine AI roles |
+| **Admin / queue / restarts** | Mostly model-driven stock roles | Prefer **deterministic** harness ops | Prefer **deterministic** harness ops + validation gates |
+| **Optional side agents** | Stock optional reviewers remain in the legacy design (001/005/007/008) | Not part of the B FEAT critical path | Not part of the C FEAT critical path |
+
+**One-line memory aid**
+
+- **A** = many short-lived specialist agents (coder → handoff → tester → closer → committer).  
+- **B** = one long-lived coder + a second AI that only reviews/tests.  
+- **C** = one long-lived agent that codes, self-checks, and fixes; the harness runs deterministic gates.
+
+Detail: [03-legacy-architecture.md](03-legacy-architecture.md), [04-experimental-architectures.md](04-experimental-architectures.md), [diagrams/abc-comparison.md](diagrams/abc-comparison.md).
+
 ## Main finding
 
 **Reducing harness complexity reduced recorded input and output token consumption by 58.3%, end-to-end execution time by 54.3%, and unique sessions by 66.7%, while maintaining the same observed external acceptance score.**

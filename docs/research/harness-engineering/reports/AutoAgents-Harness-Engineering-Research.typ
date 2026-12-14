@@ -69,6 +69,31 @@
 
   // --- Executive findings (first) ---
   section[Executive findings]
+
+  text(weight: "bold", size: 9.5pt, fill: amvara-navy)[Harness stack differences (not results)]
+  v(0.15em)
+  [
+    Same TaskFlow app, same FEAT backlog, same Cursor Auto. Only the *AutoAgents orchestration*
+    around the agent changes — not the product stack.
+  ]
+  v(0.2em)
+  data-table(
+    ([Dimension], [A Legacy], [B Persist+Tester], [C Minimal]),
+    (
+      ([Sessions / FEAT], [Many fresh role sessions], [1 persistent coder + AI tester sessions], [1 persistent session only]),
+      ([AI implementer], [Coder + handoff + WIP roles], [Persistent coder], [Same single session]),
+      ([AI tester], [Stock independent tester], [Independent AI tester (mandatory)], [No mandatory AI tester (self-test)]),
+      ([Close / commit], [Closer + committer agents], [Dropped as routine AI roles], [Dropped as routine AI roles]),
+      ([Admin / gates], [Model-heavy stock loop], [Deterministic harness ops], [Deterministic validation gates]),
+      ([Lab driver], [harness_a / agent-loop], [harness_b.py], [harness_c.py]),
+    ),
+    (1.15fr, 1.2fr, 1.35fr, 1.35fr),
+  )
+  text(size: 8pt, fill: amvara-gray)[
+    Memory aid: *A* = fragmented specialists · *B* = persistent coder + AI reviewer · *C* = one agent + deterministic gates.
+  ]
+
+  v(0.45em)
   callout(
     "Main finding",
     [
@@ -76,9 +101,7 @@
       *#str(data.reductions.C_vs_A_io_pct)%*, end-to-end execution time by
       *#str(data.reductions.C_vs_A_time_pct)%*, and unique sessions by
       *#str(data.reductions.C_vs_A_sessions_pct)%*, while maintaining the same observed
-      external acceptance score. All three architectures used Cursor Auto on the same
-      TaskFlow application from equivalent starting conditions
-      (#raw(data.experiment_id)).
+      external acceptance score. Experiment #raw(data.experiment_id).
     ],
   )
 
@@ -150,16 +173,14 @@
     from planning notes were not cited.
   ]
 
-  section[3. Architectures]
-  data-table(
-    ([ID], [Variant], [Design]),
-    (
-      ([*A*], [Legacy], [Fragmented sessions (coder / handoff / tester / closing / committer)]),
-      ([*B*], [Persistent + Tester], [One coder session/FEAT + independent AI tester + deterministic admin]),
-      ([*C*], [Minimal], [One session/FEAT; self-test; deterministic validation; no mandatory AI tester]),
-    ),
-    (0.55fr, 1.35fr, 2.3fr),
-  )
+  section[3. Architectures (detail)]
+  [
+    See executive stack table above. Legacy FEAT path conceptually:
+    Feature Coder → Handoff → WIP Coder → Tester → Closing → Committer (each typically a fresh
+    Cursor session). B collapses implementer into one resumed coder and keeps an independent
+    AI tester. C collapses implementer and tester into one resumed session and moves pass/fail
+    authority toward deterministic harness gates.
+  ]
 
   section[4. Extended metrics]
   data-table(

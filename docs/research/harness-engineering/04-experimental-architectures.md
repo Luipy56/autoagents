@@ -2,6 +2,8 @@
 
 The experiment compares **complete harness systems**, not isolated single-factor changes. All variants targeted the same TaskFlow FEAT dataset and product API contract.
 
+**Short executive summary of stack differences (not results):** [00-executive-findings.md — Harness stack differences](00-executive-findings.md#harness-stack-differences-a--b--c).
+
 See [diagrams/abc-comparison.md](diagrams/abc-comparison.md).
 
 ## Variant A — Legacy (control)

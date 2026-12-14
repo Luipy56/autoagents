@@ -12,6 +12,23 @@ This directory preserves the AutoAgents harness investigation. Start with the ex
 
 ## Executive findings (read first)
 
+### What differs in the AutoAgents stack (not results)
+
+Same TaskFlow app, same FEAT backlog, same Cursor Auto. Only the **harness** changes:
+
+| | **A Legacy** | **B Persistent + Tester** | **C Minimal** |
+|---|---|---|---|
+| Sessions | Many **fresh** role sessions per FEAT | **1 persistent coder** + **separate AI tester** | **1 persistent** session only |
+| AI roles | Coder, handoff, tester, closer, committer (stock loop) | Coder + independent tester | Single agent (code + self-test + fix) |
+| Admin / gates | Model-heavy stock lifecycle | Deterministic harness ops | Deterministic harness validation gates |
+| Lab entry | `harness_a.py` / `agent-loop.sh` | `harness_b.py` | `harness_c.py` |
+
+**A** = fragmented specialists · **B** = persistent coder + AI reviewer · **C** = one agent + deterministic gates.
+
+Full stack table: [00-executive-findings.md](00-executive-findings.md#harness-stack-differences-a--b--c).
+
+### Main finding
+
 **Main finding:** Reducing harness complexity reduced recorded input and output token consumption by **58.3%**, end-to-end execution time by **54.3%**, and unique sessions by **66.7%**, while maintaining the same observed external acceptance score (**9/10** for A, B, and C).
 
 | Metric | Legacy (A) | Persistent + Tester (B) | Minimal (C) |
