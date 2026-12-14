@@ -2,6 +2,10 @@
 
 Readers should understand what we discovered, why it matters, and which architecture we recommend before the detailed methodology.
 
+## Recommended resume
+
+**Simplifying the agent harness reduced token consumption by 58.3% and execution time by 54.3%, without reducing the observed functional acceptance score. The results favor a minimalist, persistent-session architecture with mandatory deterministic testing and independent AI verification only when justified.**
+
 **Primary experiment:** `taskflow-serial-20261214T104301Z`  
 **Numbers below** were checked against `data/FINAL_METRICS.md`, `data/recovered_from_streams_by_window.json`, `data/SERIAL_STATE.json`, and `08-functional-evaluation.md`.
 

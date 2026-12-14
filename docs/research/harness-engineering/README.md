@@ -8,6 +8,8 @@
 
 This directory preserves the AutoAgents harness investigation. Start with the executive findings; methodology and chronology follow.
 
+> **Recommended resume:** Simplifying the agent harness reduced token consumption by **58.3%** and execution time by **54.3%**, without reducing the observed functional acceptance score. The results favor a minimalist, persistent-session architecture with mandatory deterministic testing and independent AI verification only when justified.
+
 ---
 
 ## Executive findings (read first)

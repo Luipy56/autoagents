@@ -70,6 +70,19 @@
   // --- Executive findings (first) ---
   section[Executive findings]
 
+  callout(
+    "Recommended resume",
+    [
+      Simplifying the agent harness reduced token consumption by
+      *#str(data.reductions.C_vs_A_io_pct)%* and execution time by
+      *#str(data.reductions.C_vs_A_time_pct)%*, without reducing the observed
+      functional acceptance score. The results favor a minimalist, persistent-session
+      architecture with mandatory deterministic testing and independent AI verification
+      only when justified.
+    ],
+  )
+
+  v(0.4em)
   text(weight: "bold", size: 9.5pt, fill: amvara-navy)[Harness stack differences (not results)]
   v(0.15em)
   [
@@ -92,18 +105,6 @@
   text(size: 8pt, fill: amvara-gray)[
     Memory aid: *A* = fragmented specialists · *B* = persistent coder + AI reviewer · *C* = one agent + deterministic gates.
   ]
-
-  v(0.45em)
-  callout(
-    "Main finding",
-    [
-      Reducing harness complexity reduced recorded input and output token consumption by
-      *#str(data.reductions.C_vs_A_io_pct)%*, end-to-end execution time by
-      *#str(data.reductions.C_vs_A_time_pct)%*, and unique sessions by
-      *#str(data.reductions.C_vs_A_sessions_pct)%*, while maintaining the same observed
-      external acceptance score. Experiment #raw(data.experiment_id).
-    ],
-  )
 
   v(0.35em)
   data-table(
