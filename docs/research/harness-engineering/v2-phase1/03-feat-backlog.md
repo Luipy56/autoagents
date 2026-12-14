@@ -1,22 +1,24 @@
 # Ordered implementation FEAT backlog (V2)
 
-Implement on a dedicated `feat/autoagents-v2` (or similar) branch. **One FEAT at a time.** Keep LEGACY path runnable until migration FEATs complete.
+Implement on dedicated branch `feat/autoagents-v2`. **One FEAT at a time.** Keep LEGACY as default until experimental validation is complete.
 
-| Order | FEAT id | Title | Depends on | Mode impact |
-|------:|---------|-------|------------|-------------|
-| 1 | V2-001 | Mode switch skeleton (`LEGACY` default until STANDARD ready) | — | All |
-| 2 | V2-002 | Session registry (persist/resume primary session per FEAT) | V2-001 | STANDARD/REVIEW |
-| 3 | V2-003 | Deterministic validation runner (commands, budgets, timeout class) | V2-001 | All |
-| 4 | V2-004 | Evidence-based completion gate (artifact required) | V2-003 | STANDARD/REVIEW |
-| 5 | V2-005 | STANDARD path: single persistent implementer session + self-test | V2-002, V2-004 | STANDARD |
-| 6 | V2-006 | Skip routine AI handoff/closer/committer on STANDARD (scripted admin) | V2-005 | STANDARD |
-| 7 | V2-007 | REVIEW triggers + independent tester session wiring | V2-005 | REVIEW |
-| 8 | V2-008 | Telemetry schema + collector-friendly invocation logs | V2-001 | All |
-| 9 | V2-009 | Restart-safe recovery (reload session handle + queue) | V2-002 | STANDARD/REVIEW |
-| 10 | V2-010 | Prompt pack slim for STANDARD (keep security/quality requirements) | V2-005 | STANDARD |
-| 11 | V2-011 | Lab harness adapters for A/B/C-style comparison including V2 modes | V2-005–008 | Science |
-| 12 | V2-012 | Migration guide + `AGENT_HARNESS_MODE` docs in IFNEWMUST | V2-005 | Ops |
-| 13 | V2-013 | Optional: fold stamp-commit policy fully deterministic on STANDARD | V2-006 | STANDARD |
+**Phase 2 authorization** revised the execution order (observability early). FEAT ids are unchanged.
+
+| Order | FEAT id | Title | Depends on | Mode impact | Status |
+|------:|---------|-------|------------|-------------|--------|
+| 1 | V2-001 | Mode switch skeleton (`LEGACY` default) | — | All | **Done** (`feat/autoagents-v2`) |
+| 2 | V2-008 | First-class telemetry | V2-001 | All | Next |
+| 3 | V2-003 | Deterministic validation runner | V2-001 | All | Pending |
+| 4 | V2-004 | Evidence-based completion gate | V2-003 | STANDARD/REVIEW | Pending |
+| 5 | V2-002 | Persistent session registry | V2-001 | STANDARD/REVIEW | Pending |
+| 6 | V2-009 | Restart-safe recovery | V2-002 | STANDARD/REVIEW | Pending |
+| 7 | V2-005 | STANDARD execution path | V2-002, V2-004 | STANDARD | Pending |
+| 8 | V2-006 | Deterministic administrative operations | V2-005 | STANDARD | Pending |
+| 9 | V2-007 | Conditional REVIEW mode | V2-005 | REVIEW | Pending |
+| 10 | V2-010 | STANDARD prompt simplification | V2-005 | STANDARD | Pending |
+| 11 | V2-011 | Experimental laboratory adapters | V2-005–008 | Science | Pending |
+| 12 | V2-012 | Migration and compatibility documentation | V2-005 | Ops | Pending |
+| 13 | V2-013 | Optional deterministic commit policy | V2-006 | STANDARD | Pending |
 
 ## Out of backlog until evidence
 
@@ -27,5 +29,6 @@ Implement on a dedicated `feat/autoagents-v2` (or similar) branch. **One FEAT at
 ## Acceptance per FEAT
 
 - Unit/smoke for orchestrator changes  
-- LEGACY regression smoke still green  
+- Legacy compatibility tests still green  
 - No production default flip until Phase 4 evidence reviewed on #8571  
+- No merge to production branch; no full TaskFlow bench unless authorized  
