@@ -1,96 +1,103 @@
-# AutoAgents Harness Engineering Research
+# Investigación AutoAgents — qué pasó y qué decidimos
 
-**Status:** documentation milestone (AutoAgents V2 not implemented)  
-**Primary comparative experiment:** `taskflow-serial-20261214T104301Z`  
-**Legacy baseline commit:** `ffb0bdb815741e764802a3e477d27bbc83e0d276`  
-**Lab:** https://test.ldeluipy.es/{A,B,C}  
-**Ticket:** [Redmine #8571](https://redmine.amvara.de/issues/8571)
-
-This directory preserves the AutoAgents harness investigation. Start with the executive findings; methodology and chronology follow.
-
-> **Recommended resume:** Simplifying the agent harness reduced token consumption by **58.3%** and execution time by **54.3%**, without reducing the observed functional acceptance score. The results favor a minimalist, persistent-session architecture with mandatory deterministic testing and independent AI verification only when justified.
+**Ticket:** [Redmine #8571](https://redmine.amvara.de/issues/8571)  
+**Lab:** https://test.ldeluipy.es/A/ · /B/ · /C/  
+**Estado:** documentación lista · AutoAgents V2 **aún no** implementado en producción
 
 ---
 
-## Executive findings (read first)
+## En una frase
 
-### What differs in the AutoAgents stack (not results)
+Simplificar el arnés de agentes bajó el consumo de tokens un **58,3%** y el tiempo un **54,3%**, **sin bajar** la nota de aceptación funcional (9/10). Conviene un arnés minimalista con sesión persistente, tests deterministas obligatorios, y revisión AI independiente **solo cuando haga falta**.
 
-Same TaskFlow app, same FEAT backlog, same Cursor Auto. Only the **harness** changes:
+---
 
-| | **A Legacy** | **B Persistent + Tester** | **C Minimal** |
+## De dónde sale esto (origen y motivación)
+
+AutoAgents es el “director de orquesta” alrededor de Cursor: reparte el trabajo en varios agentes (programar, probar, cerrar, commit…).
+
+Surge la duda, tras el artículo *Unhobbling Agent Harnesses* (Anthropic / claude.dev, dic 2026):
+
+> ¿Ese arnés ayuda de verdad, o solo gasta tiempo y tokens y a veces marca “OK” cuando no debería?
+
+Para responderlo, en el lab `test.ldeluipy.es` hicimos **la misma app** (TaskFlow) **tres veces**, con el **mismo** Cursor Auto y los **mismos** requisitos (FEATs), cambiando **solo** cómo AutoAgents organiza a los agentes. Eso son las variantes **A, B y C**.
+
+---
+
+## Qué es A, B y C (solo el arnés, no el resultado)
+
+Imagina tres formas de montar un equipo:
+
+| | **A — Legacy (lo de siempre)** | **B — Coder fijo + tester AI** | **C — Minimal** |
 |---|---|---|---|
-| Sessions | Many **fresh** role sessions per FEAT | **1 persistent coder** + **separate AI tester** | **1 persistent** session only |
-| AI roles | Coder, handoff, tester, closer, committer (stock loop) | Coder + independent tester | Single agent (code + self-test + fix) |
-| Admin / gates | Model-heavy stock lifecycle | Deterministic harness ops | Deterministic harness validation gates |
-| Lab entry | `harness_a.py` / `agent-loop.sh` | `harness_b.py` | `harness_c.py` |
+| Idea | Muchos especialistas; cada uno entra, hace su papel y se va | Un programador que **sigue** en la misma conversación; otro AI solo revisa/prueba | **Un solo** AI que programa, se auto-prueba y corrige |
+| Sesiones Cursor | Muchas sesiones **nuevas** por FEAT | 1 sesión larga de coder + sesiones del tester | 1 sesión larga solamente |
+| Quién prueba (AI) | Tester independiente (siempre) | Tester independiente (siempre) | No hay tester AI obligatorio (el mismo agente se revisa) |
+| Cierre / commit | También van agentes AI | Eso lo hace más el script / arnés | Igual: más script / arnés |
+| En el lab | `harness_a` / `agent-loop` clásico | `harness_b` | `harness_c` |
 
-**A** = fragmented specialists · **B** = persistent coder + AI reviewer · **C** = one agent + deterministic gates.
+**Truco para acordarte:**  
+A = equipo fragmentado · B = programador fijo + revisor AI · C = un solo agente + reglas automáticas del arnés.
 
-Full stack table: [00-executive-findings.md](00-executive-findings.md#harness-stack-differences-a--b--c).
-
-### Main finding
-
-**Main finding:** Reducing harness complexity reduced recorded input and output token consumption by **58.3%**, end-to-end execution time by **54.3%**, and unique sessions by **66.7%**, while maintaining the same observed external acceptance score (**9/10** for A, B, and C).
-
-| Metric | Legacy (A) | Persistent + Tester (B) | Minimal (C) |
-|---|---:|---:|---:|
-| Input + output tokens | 2,768,162 | 2,015,793 | 1,153,440 |
-| Execution time | 94.2 min | 66.1 min | 43.0 min |
-| Unique sessions | 36 | 25 | 12 |
-| Backend tests passed | 72 | 61 | 91 |
-| External acceptance | 9/10 | 9/10 | 9/10 |
-
-![A/B/C bar chart: IO tokens and end-to-end time](diagrams/executive-abc-bars.png)
-
-*Figure: recorded input+output tokens and end-to-end time (Minimal in red).*
-
-![Code quality comparison](diagrams/executive-code-quality.png)
-
-*Figure: code-quality comparison — quantitative counts (left) vs qualitative observations (right). Not a composite quality score.*
-
-**Unexpected discovery:** C’s late harness FEAT failures were driven by a fixed **60s** pytest timeout; the full 91-test suite later passed in ~157s. The harness treated an infrastructure limit as agent failure.
-
-**Recommendation:** Variant **C** is the efficiency foundation for **AutoAgents V2 — Adaptive Persistent Harness** (persistent session + deterministic gates + *conditional* independent review). Variant B’s extra verification is valuable when risk justifies the ~74.8% higher IO tokens and ~53.6% higher time vs C. Do not equate token cuts with cash savings; do not claim functional or security equivalence across A/B/C.
-
-**Closing principle:** *Orchestrate execution, not intelligence.* Less orchestration. More autonomy. Evidence-based verification.
-
-Full narrative: [00-executive-findings.md](00-executive-findings.md)
+La app (FastAPI + React + SQLite) y la lista de FEATs eran las mismas. No comparamos “tres productos distintos”; comparamos **tres formas de orquestar**.
 
 ---
 
-## Navigation
+## Resultados (lo que importa)
 
-| Doc | Topic |
-|-----|-------|
-| [00-executive-findings.md](00-executive-findings.md) | **Executive findings (start here)** |
-| [01-research-background.md](01-research-background.md) | Motivation and research questions |
-| [02-literature-review.md](02-literature-review.md) | Verified bibliography |
-| [03-legacy-architecture.md](03-legacy-architecture.md) | Production AutoAgents baseline |
-| [04-experimental-architectures.md](04-experimental-architectures.md) | Variants A / B / C |
-| [05-methodology.md](05-methodology.md) | Lab, TaskFlow, scoring |
-| [06-experiment-chronology.md](06-experiment-chronology.md) | Phases and experiment IDs |
-| [07-quantitative-results.md](07-quantitative-results.md) | Tokens, time, sessions |
-| [08-functional-evaluation.md](08-functional-evaluation.md) | Acceptance vs harness completion |
-| [09-code-quality.md](09-code-quality.md) | Architecture / size notes |
-| [10-testing-and-security.md](10-testing-and-security.md) | Tests, timeouts, auth |
-| [11-design-and-ux.md](11-design-and-ux.md) | Screenshots / UX |
-| [12-experimental-failures.md](12-experimental-failures.md) | Invalid runs and infra defects |
-| [13-hypotheses-and-findings.md](13-hypotheses-and-findings.md) | Hypothesis table |
-| [14-autoagents-v2-proposal.md](14-autoagents-v2-proposal.md) | Recommended next architecture |
-| [15-limitations-and-future-work.md](15-limitations-and-future-work.md) | Limits and next steps |
-| [references.md](references.md) | Citation list |
-| [v2-phase1/](v2-phase1/) | **V2 Phase 1 plan** (audit, architecture, FEAT backlog — no prod deploy) |
+Experimento principal: `taskflow-serial-20261214T104301Z`.
 
-## Reports
+| | A | B | C |
+|---|---:|---:|---:|
+| Tokens (entrada+salida) | 2.768.162 | 2.015.793 | **1.153.440** |
+| Tiempo total | 94,2 min | 66,1 min | **43,0 min** |
+| Sesiones únicas | 36 | 25 | **12** |
+| Tests backend que pasaron | 72 | 61 | 91 |
+| Aceptación externa (suite fija) | 9/10 | 9/10 | 9/10 |
 
-- [AutoAgents-Harness-Engineering-Research.pdf](reports/AutoAgents-Harness-Engineering-Research.pdf) — AMVARA Investigation Report (≤4 pages; opens with executive findings)
+**C frente a A:** −58,3% tokens · −54,3% tiempo · −66,7% sesiones · **misma** aceptación 9/10.
 
-## Evidence
+![Gráfico eficiencia A/B/C](diagrams/executive-abc-bars.png)
 
-Quantitative claims for the serial experiment are sourced from collector exports and mtime-window stream recovery under `data/`. Large raw archives remain in protected host storage (`/var/lib/autoagents-benchmark/audits/`). Do not publish credentials or Cursor tokens.
+### Hallazgo importante (el “falso fracaso” de C)
 
-## Non-goals of this milestone
+Al final del run, el arnés marcó varios FEATs de C como fallidos.  
+La causa real fue un **timeout fijo de 60 s** en pytest: la suite de C (~91 tests) tarda ~157 s. El arnés confundió “el test tardó demasiado” con “el agente lo hizo mal”.
 
-- No AutoAgents V2 implementation.
-- No production AutoAgents behavior change on `main` beyond this documentation branch.
+### Calidad de código (orientativo, no es una nota mágica)
+
+![Gráfico calidad](diagrams/executive-code-quality.png)
+
+- **A:** a veces mejor seguridad/UX vistas a ojo, pero un `App.tsx` enorme (~2039 líneas).  
+- **B:** código más compacto y modular; en el paquete auditado **no** había suite de tests frontend.  
+- **C:** buena modularidad y la suite backend más grande, **sin** revisor AI independiente.
+
+**Conclusión de calidad:** más orquestación AI **no** demostró mejor calidad de forma clara. C compitió bien gastando mucho menos.
+
+---
+
+## Qué recomendamos (AutoAgents V2)
+
+1. Por defecto: estilo **C** (sesión persistente + puertas de test automáticas).  
+2. Revisión AI independiente: estilo **B**, **solo** si el riesgo lo pide (auth, fallos repetidos, etc.).  
+3. Mantener el modo **A/Legacy** por compatibilidad y para seguir midiendo.
+
+Principio: **orquesta la ejecución, no la inteligencia.**
+
+Detalle del plan V2 (fase 1, sin desplegar): [v2-phase1/](v2-phase1/).
+
+---
+
+## Matizaciones (para no vender humo)
+
+- Esto es evidencia en TaskFlow, no una ley universal.  
+- 9/10 iguales ≠ “las tres apps son igual de seguras”.  
+- Menos tokens ≠ euros ahorrados (no teníamos factura de billing).  
+- La revisión AI independiente **no** es inútil; solo no hace falta **siempre**.
+
+---
+
+## Índice (detalle técnico, en inglés)
+
+Si hace falta profundizar: [00-executive-findings.md](00-executive-findings.md) y capítulos 01–15.  
+Informe PDF AMVARA: [reports/AutoAgents-Harness-Engineering-Research.pdf](reports/AutoAgents-Harness-Engineering-Research.pdf).
