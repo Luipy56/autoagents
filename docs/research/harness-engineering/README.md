@@ -80,6 +80,7 @@ Full narrative: [00-executive-findings.md](00-executive-findings.md)
 | [14-autoagents-v2-proposal.md](14-autoagents-v2-proposal.md) | Recommended next architecture |
 | [15-limitations-and-future-work.md](15-limitations-and-future-work.md) | Limits and next steps |
 | [references.md](references.md) | Citation list |
+| [v2-phase1/](v2-phase1/) | **V2 Phase 1 plan** (audit, architecture, FEAT backlog — no prod deploy) |
 
 ## Reports
 
