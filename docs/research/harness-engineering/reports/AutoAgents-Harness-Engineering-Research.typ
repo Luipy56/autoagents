@@ -76,34 +76,50 @@
     ],
   )
 
-  section[1. Origin and motivation]
+  section[1. Main idea]
   [
-    AutoAgents is the orchestra conductor around Cursor (several agents: code, test, close…).
-    After _Unhobbling Agent Harnesses_ (Dec 2026) we asked: does that setup improve software,
-    or does it burn time/tokens and sometimes mark OK too early?
+    Two goals together:
   ]
-  v(0.25em)
-  [
-    On `test.ldeluipy.es` we built *the same* TaskFlow app *three times*, with the *same*
-    Cursor Auto and the *same* FEATs. Only AutoAgents orchestration changed: A, B, and C.
+  enum(
+    [Take the recommendations from _Unhobbling Agent Harnesses_ (Dec 2026): less useless orchestration; keep real deterministic checks.],
+    [Measure how *session count* changes cost and quality on the *same* TaskFlow job.],
+  )
+  v(0.2em)
+  data-table(
+    ([Session strategy], [Variant], [Plain words]),
+    (
+      ([Many sessions per FEAT], [A], [New chat per role: coder, handoff, tester, closer…]),
+      ([~1 primary session per FEAT], [B], [Sticky coder chat + separate AI tester chats]),
+      ([1 session per FEAT], [C], [One chat: code + self-check + fix]),
+    ),
+    (1.4fr, 0.55fr, 2.2fr),
+  )
+  text(size: 8pt, fill: amvara-gray)[
+    Not tested: one session for the *entire project* (all FEATs). Minimal = one session *per FEAT*.
   ]
 
-  section[2. What A, B, and C are]
+  section[2. Origin]
+  [
+    AutoAgents orchestrates several Cursor agents. The paper says heavy rituals can waste money.
+    On Cursor Auto we asked: if we follow that idea *and* change sessions (many vs one per FEAT),
+    what happens to tokens, time, and acceptance? Lab: `test.ldeluipy.es`.
+  ]
+
+  section[3. A / B / C (harness)]
   data-table(
     ([], [A Legacy], [B Coder + tester], [C Minimal]),
     (
-      ([Idea], [Many specialists; new session each time], [Sticky coder + AI that only tests], [One AI end-to-end]),
-      ([Sessions], [Many short ones], [1 long coder + tester], [1 long only]),
-      ([AI tester], [Yes, always], [Yes, always], [Not mandatory]),
-      ([Admin], [Often via agents], [More harness scripts], [Scripts + automatic checks]),
+      ([Sessions], [Many per FEAT], [1 sticky coder/FEAT + tester], [1 session/FEAT]),
+      ([AI tester], [Always], [Always], [Not mandatory]),
+      ([Admin], [Often via agents], [More scripts], [Scripts + auto gates]),
     ),
-    (0.9fr, 1.3fr, 1.4fr, 1.4fr),
+    (0.9fr, 1.3fr, 1.5fr, 1.3fr),
   )
   text(size: 8pt, fill: amvara-gray)[
-    Memory aid: A = fragmented team · B = sticky coder + reviewer · C = one agent + harness rules.
+    Memory aid: A = many chats/FEAT · B = one coder chat/FEAT + reviewer · C = one chat/FEAT.
   ]
 
-  section[3. Results]
+  section[4. Results]
   data-table(
     ([Metric], [A], [B], [C]),
     (
@@ -134,7 +150,7 @@
     ],
   )
 
-  section[4. Code quality (rough)]
+  section[5. Code quality (rough)]
   [
     We do not invent a single “quality score”. Counts and judgments stay separate:
   ]
@@ -150,20 +166,20 @@
     Extra AI orchestration did *not* clearly buy better code quality.
   ]
 
-  section[5. V2 recommendation]
+  section[6. V2 recommendation]
   [
     Default to style *C* (persistent session + automatic gates). Use AI review style *B* only
     when risk justifies it. Keep Legacy (*A*) for compatibility. Principle:
     *orchestrate execution, not intelligence.* V2 is *not* in production.
   ]
 
-  section[6. Limits]
+  section[7. Limits]
   [
     TaskFlow evidence only. Same 9/10 ≠ same security. Fewer tokens ≠ cash (no billing).
     AI review is not useless — it just should not always be on.
   ]
 
-  section[7. Where to read more]
+  section[8. Where to read more]
   kv-table((
     ([Clear summary], raw("00-CLEAR-SUMMARY.md")),
     ([README], raw("docs/research/harness-engineering/README.md")),

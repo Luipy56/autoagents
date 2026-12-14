@@ -12,34 +12,48 @@ Simplifying the agent harness cut token use by **58.3%** and runtime by **54.3%*
 
 ---
 
+## Main idea (read this first)
+
+Two goals, side by side:
+
+1. **Take the paper’s recommendations seriously** (*Unhobbling Agent Harnesses*, Dec 2026): less useless orchestration; let the model work; keep deterministic checks where they matter.  
+2. **Measure how session design changes cost and quality** on the same TaskFlow job — especially *how many Cursor sessions* the harness opens.
+
+| Session strategy we tested | Variant | In plain words |
+|---|---|---|
+| **Many sessions per FEAT** | **A** | New chat for coder, handoff, tester, closer, committer… |
+| **~One primary session per FEAT** (+ optional extra tester) | **B** | Sticky coder chat for that FEAT; separate AI tester chats |
+| **One session per FEAT** (no mandatory AI tester) | **C** | Single chat does code + self-check + fix for that FEAT |
+
+**Not tested:** one single session for the *entire project* (all FEATs in one endless chat). Our “minimal” case is **one session per FEAT**, not one session for everything.
+
+Same app, same FEATs, same Cursor Auto — only the harness / session policy changed.
+
+---
+
 ## Why we did this (origin & motivation)
 
 AutoAgents is the “orchestra conductor” around Cursor. It splits work across several agents (code, test, close, commit…).
 
-After the article *Unhobbling Agent Harnesses* (Anthropic / claude.dev, Dec 2026), we asked:
+The paper argues that heavy harness rituals can waste money once models are strong. We asked, on Cursor Auto (not a fixed frontier Claude):
 
-> Does that harness actually help — or does it mostly burn time/tokens and sometimes mark things “OK” too early?
+> If we follow that idea and also change session count (many vs one per FEAT), what happens to tokens, time, and acceptance?
 
-To answer, on `test.ldeluipy.es` we built **the same** TaskFlow app **three times**, with the **same** Cursor Auto model and the **same** feature list (FEATs). We only changed **how AutoAgents organizes the agents**. Those three setups are **A, B, and C**.
+Lab: `test.ldeluipy.es`. Variants: **A, B, C**.
 
 ---
 
 ## What A, B, and C are (harness only — not results)
 
-Think of three ways to staff a team:
-
-| | **A — Legacy (current style)** | **B — Sticky coder + AI tester** | **C — Minimal** |
+| | **A — Legacy** | **B — Sticky coder + AI tester** | **C — Minimal** |
 |---|---|---|---|
-| Idea | Many specialists; each one starts a **new** chat, does its job, leaves | One coder that **keeps** the same conversation; another AI only tests/reviews | **One** AI that codes, self-checks, and fixes |
-| Cursor sessions | Many **fresh** sessions per FEAT | 1 long coder session + tester sessions | 1 long session only |
-| AI tester | Yes, always | Yes, always | Not mandatory (same agent self-tests) |
-| Close / commit | Also AI agents | More scripts / harness | More scripts + automatic checks |
+| **Sessions (the core axis)** | **Many** fresh sessions **per FEAT** | **1** sticky coder **per FEAT** + tester sessions | **1** session **per FEAT** |
+| Idea | Fragmented specialists | Sticky implementer + independent AI review | One agent + automatic harness gates |
+| AI tester | Yes, always | Yes, always | Not mandatory (self-test) |
+| Close / commit | AI agents | More scripts / harness | Scripts + automatic checks |
 | Lab entry | `harness_a` / classic `agent-loop` | `harness_b` | `harness_c` |
 
-**Memory aid:**  
-A = fragmented team · B = sticky coder + AI reviewer · C = one agent + automatic harness rules.
-
-The product stack (FastAPI + React + SQLite) and the FEAT backlog were the same. We did **not** compare three different products — only three orchestration styles.
+**Memory aid:** A = many chats/FEAT · B = one coder chat/FEAT + reviewer · C = one chat/FEAT.
 
 ---
 
