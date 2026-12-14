@@ -1,8 +1,10 @@
 {
   "doc_id": "AUTOAGENTS-HARNESS-2026-001",
-  "brand": "luipy",
-  "title": "AutoAgents Harness Engineering",
-  "subtitle": "Empirical comparison of Legacy, Persistent+Tester, and Minimal harnesses on Cursor Auto",
+  "brand": "amvara",
+  "doc_type": "Investigation Report",
+  "title": "Investigation Report",
+  "subtitle": "AutoAgents harness engineering · Legacy vs Persistent+Tester vs Minimal on Cursor Auto",
+  "org_line": "AMVARA CONSULTING S.L. · Systems & Software",
   "experiment_id": "taskflow-serial-20261214T104301Z",
   "baseline_commit": "ffb0bdb815741e764802a3e477d27bbc83e0d276",
   "ticket": 8571,

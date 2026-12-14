@@ -1,20 +1,18 @@
-# Research PDF (Luipy Typst)
+# Research PDF (AMVARA Investigation Report)
 
-Source of the executive PDF summary:
+Executive summary PDF for Redmine #8571.
 
-- Brand helpers: `/root/outils/amvara-docs-typst/templates/luipy/common.typ`
+- Doc type: *Investigation Report* (AMVARA client report pattern)
+- Brand helpers: `amvara-docs-typst/templates/amvara/common.typ`
 - Compile tree: `amvara-docs-typst/output/AUTOAGENTS-HARNESS-2026-001/`
-- Files here: `data.json` (facts), `AutoAgents-Harness-Engineering-Research.typ` (layout), compiled PDF
+- Files: `data.json` (facts), `AutoAgents-Harness-Engineering-Research.typ` (from `investigation-report.typ`), compiled PDF
 - QA: `scripts/validate_pdf_text.py`
-
-The Markdown files in the parent folder are the full research documentation.
-This PDF is a ≤4-page executive summary only.
 
 Rebuild:
 
 ```bash
 export PATH="/root/.local/bin:$PATH"
 cd /root/outils/amvara-docs-typst/output/AUTOAGENTS-HARNESS-2026-001
-typst compile --root /root/outils/amvara-docs-typst report.typ AutoAgents-Harness-Engineering-Research.pdf
+typst compile --root /root/outils/amvara-docs-typst investigation-report.typ AutoAgents-Harness-Engineering-Research.pdf
 python3 /root/outils/amvara-docs-typst/scripts/validate_pdf_text.py AutoAgents-Harness-Engineering-Research.pdf
 ```
