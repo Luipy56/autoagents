@@ -1,0 +1,98 @@
+{
+  "A": {
+    "harness_rc_by_feat": {
+      "FEAT-001": 1,
+      "FEAT-002": 1,
+      "FEAT-003": 1,
+      "FEAT-004": 0,
+      "FEAT-005": 1,
+      "FEAT-006": 0,
+      "FEAT-007": 1,
+      "FEAT-008": 0,
+      "FEAT-009": 0,
+      "FEAT-010": 1,
+      "FEAT-011": 1,
+      "FEAT-012": 1
+    },
+    "passed": [
+      "FEAT-004",
+      "FEAT-006",
+      "FEAT-008",
+      "FEAT-009"
+    ],
+    "failed": [
+      "FEAT-001",
+      "FEAT-002",
+      "FEAT-003",
+      "FEAT-005",
+      "FEAT-007",
+      "FEAT-010",
+      "FEAT-011",
+      "FEAT-012"
+    ]
+  },
+  "B": {
+    "harness_rc_by_feat": {
+      "FEAT-001": 0,
+      "FEAT-002": 0,
+      "FEAT-003": 0,
+      "FEAT-004": 0,
+      "FEAT-005": 0,
+      "FEAT-006": 1,
+      "FEAT-007": 0,
+      "FEAT-008": 0,
+      "FEAT-009": 1,
+      "FEAT-010": 0,
+      "FEAT-011": 0,
+      "FEAT-012": 1
+    },
+    "passed": [
+      "FEAT-001",
+      "FEAT-002",
+      "FEAT-003",
+      "FEAT-004",
+      "FEAT-005",
+      "FEAT-007",
+      "FEAT-008",
+      "FEAT-010",
+      "FEAT-011"
+    ],
+    "failed": [
+      "FEAT-006",
+      "FEAT-009",
+      "FEAT-012"
+    ]
+  },
+  "C": {
+    "harness_rc_by_feat": {
+      "FEAT-001": 0,
+      "FEAT-002": 0,
+      "FEAT-003": 0,
+      "FEAT-004": 0,
+      "FEAT-005": 0,
+      "FEAT-006": 0,
+      "FEAT-007": 0,
+      "FEAT-008": 1,
+      "FEAT-009": 1,
+      "FEAT-010": 1,
+      "FEAT-011": 1,
+      "FEAT-012": 1
+    },
+    "passed": [
+      "FEAT-001",
+      "FEAT-002",
+      "FEAT-003",
+      "FEAT-004",
+      "FEAT-005",
+      "FEAT-006",
+      "FEAT-007"
+    ],
+    "failed": [
+      "FEAT-008",
+      "FEAT-009",
+      "FEAT-010",
+      "FEAT-011",
+      "FEAT-012"
+    ]
+  }
+}

@@ -1,0 +1,63 @@
+{
+  "experiment_id": "taskflow-serial-20261214T104301Z",
+  "mode": "serial",
+  "order": [
+    "A",
+    "B",
+    "C"
+  ],
+  "active_variant": null,
+  "status": "all_complete",
+  "variants": {
+    "A": {
+      "status": "complete",
+      "started_at": "2026-12-14T10:43:03.403014Z",
+      "ended_at": "2026-12-14T12:17:14.622764Z",
+      "rc": 0,
+      "notes": [],
+      "invocation_files": 240
+    },
+    "B": {
+      "status": "complete",
+      "started_at": "2026-12-14T12:17:16.148628Z",
+      "ended_at": "2026-12-14T13:23:19.479087Z",
+      "rc": 0,
+      "notes": [],
+      "invocation_files": 232
+    },
+    "C": {
+      "status": "complete",
+      "started_at": "2026-12-14T13:23:20.901675Z",
+      "ended_at": "2026-12-14T14:06:21.162031Z",
+      "rc": 0,
+      "notes": [],
+      "invocation_files": 127
+    }
+  },
+  "auth": {
+    "A": {
+      "ok": true,
+      "checked_at": "2026-12-14T10:43:03.402981Z",
+      "snippet": "✓ Logged in as ralf.roeber@amvara.de\n"
+    },
+    "B": {
+      "ok": true,
+      "checked_at": "2026-12-14T12:17:16.148591Z",
+      "snippet": "✓ Logged in as ralf.roeber@amvara.de\n"
+    },
+    "C": {
+      "ok": true,
+      "checked_at": "2026-12-14T13:23:20.901644Z",
+      "snippet": "✓ Logged in as ralf.roeber@amvara.de\n"
+    }
+  },
+  "ping_done": true,
+  "operator_ping": "<@488728568457854976>",
+  "created_at": "2026-12-14T10:43:01.968501Z",
+  "updated_at": "2026-12-14T14:10:29.311181Z",
+  "messages": [
+    "ALL DONE — ping <@488728568457854976>"
+  ],
+  "ended_at": "2026-12-14T14:06:21.166900Z",
+  "ping_at": "2026-12-14T14:10:29.311181Z"
+}
