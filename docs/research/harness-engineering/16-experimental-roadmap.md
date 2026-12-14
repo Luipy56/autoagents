@@ -138,7 +138,7 @@ Keep `docs/v2/PHASE2_REPORT.md` on `feat/autoagents-v2` as the implementation sn
 - [x] Pause V2 implementation (preserve branch)  
 - [x] Experimental roadmap (this file)  
 - [x] Phase 1 defect fixes in lab (D1–D5) — see `reports/defect-fixes/` on test.ldeluipy.es  
-- [ ] Fresh defect-corrected **C reference baseline** (required before E-series)  
+- [x] Fresh defect-corrected **C0 reference baseline** (c0-baseline-20261214T201129Z · 12/12)  
 - [ ] Launch E-series experiments (only after baseline + explicit go)  
 
 ---
@@ -147,3 +147,5 @@ Keep `docs/v2/PHASE2_REPORT.md` on `feat/autoagents-v2` as the implementation sn
 
 Authorize a **fresh C reference baseline** under the defect-corrected evaluator (lab only).  
 Do **not** launch E-series, merge V2, or touch production AutoAgents until that baseline is recorded.
+
+See also: [lab-defect-fixes/E3_EXPERIMENT_DESIGN.md](lab-defect-fixes/E3_EXPERIMENT_DESIGN.md) (design only; not launched).
