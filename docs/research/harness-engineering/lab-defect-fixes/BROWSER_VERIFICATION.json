@@ -1,0 +1,41 @@
+{
+  "at": "2026-12-15T01:10:47Z",
+  "base_url_expected": "https://test.ldeluipy.es/C0/",
+  "browser": {
+    "ok": false,
+    "results": {
+      "desktop": {
+        "ok": true,
+        "under_c0": false,
+        "url_login": "https://test.ldeluipy.es/",
+        "url_after": "https://test.ldeluipy.es/",
+        "url_final": "https://test.ldeluipy.es/",
+        "label": "desktop"
+      },
+      "mobile": {
+        "ok": true,
+        "under_c0": false,
+        "url_login": "https://test.ldeluipy.es/",
+        "url_after": "https://test.ldeluipy.es/",
+        "url_final": "https://test.ldeluipy.es/",
+        "label": "mobile"
+      }
+    }
+  },
+  "identical_screenshot_groups": [
+    [
+      "c0-desktop-01-login.png",
+      "c0-desktop-03-app.png",
+      "c0-desktop-03-dashboard.png",
+      "c0-desktop-03-projects.png"
+    ],
+    [
+      "c0-mobile-01-login.png",
+      "c0-mobile-03-app.png",
+      "c0-mobile-03-dashboard.png",
+      "c0-mobile-03-projects.png"
+    ]
+  ],
+  "identical_content_detected": true,
+  "attribution_ok": false
+}

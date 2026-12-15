@@ -1,0 +1,12 @@
+{
+  "at": "2026-12-15T01:10:56Z",
+  "ok": true,
+  "c0_scores_frozen": true,
+  "investigation": "reports/C0/C0_EXTERNAL_FAIL_INVESTIGATION.md",
+  "stage_acceptance": true,
+  "deploy_revision": true,
+  "disposable_regressions": "smoke suite including stage/deploy",
+  "e3_setup": "reports/E3/E3_SETUP.json",
+  "experiment_id": "e3-corr-20261215T011056Z",
+  "e1_e2": "not_launched"
+}

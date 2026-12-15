@@ -1,7 +1,7 @@
 # E3 experiment design — persistent vs fresh (correction-heavy)
 
-**Status:** design approved for preparation — **do not launch** until a **clean C0 baseline** exists under the fixed harness.  
-**Blocked on:** C0 path-isolation fix + authorized clean rerun (contaminated `c0-baseline-20261214T201129Z` is not a valid reference for deltas).
+**Status:** **LAUNCHED** detached as `e3-corr-20261215T011056Z` after C0 review + focused preflight (2026-12-15).  
+**Reference:** clean C0 `c0-baseline-20261214T234109Z` (provisional architectural). Contaminated prior run retained as evidence only.
 
 ## Primary variable
 

@@ -21,3 +21,9 @@ Prior `c0-baseline-20261214T201129Z` targeted historical **C** via harness path 
 ## E3
 
 Correction-heavy cohort design exists; **not launched** until C0 results are reviewed.
+
+## Added after C0 review / E3 preflight
+
+9. **Stage-aware acceptance** — map FEAT stage to in-scope eval tests; do not run CSV/auth/projects gates before those FEATs exist.
+10. **Deploy-revision coupling** — restart uvicorn from evaluated workspace before acceptance; record autonomous vs ops intervention.
+11. **Browser attribution** — assert `/C0/` URL; detect identical screenshot digests; do not claim mount-path verification when SPA redirects to apex.
