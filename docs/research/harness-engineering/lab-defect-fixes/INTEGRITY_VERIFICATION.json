@@ -1,0 +1,49 @@
+{
+  "experiment_id": "c0-baseline-20261214T234109Z",
+  "invocation_count": 12,
+  "variants_seen": [
+    "C0"
+  ],
+  "all_invocations_C0": true,
+  "feat_ids": [
+    "OFFICIAL::FEAT-001",
+    "OFFICIAL::FEAT-002",
+    "OFFICIAL::FEAT-003",
+    "OFFICIAL::FEAT-004",
+    "OFFICIAL::FEAT-005",
+    "OFFICIAL::FEAT-006",
+    "OFFICIAL::FEAT-007",
+    "OFFICIAL::FEAT-008",
+    "OFFICIAL::FEAT-009",
+    "OFFICIAL::FEAT-010",
+    "OFFICIAL::FEAT-011",
+    "OFFICIAL::FEAT-012"
+  ],
+  "unique_sessions": 12,
+  "overlap_pairs": [],
+  "overlap_count": 0,
+  "walls_gt_480s": 1,
+  "timed_out_flag_count": 1,
+  "exit_124_count": 1,
+  "calendar_span_ms": 3716961,
+  "invocation_wall_ms_sum": 3386590,
+  "wall_sum_over_calendar_ratio": 0.911117923898518,
+  "historical_C_HEAD_now": "1d41d936b1aa55e60ff81e7d8f3b0b357c2af07e",
+  "historical_C_HEAD_restored": "1d41d936b1aa55e60ff81e7d8f3b0b357c2af07e",
+  "C_unchanged_since_restore": true,
+  "A_HEAD": "674708353dacf97d7c5d80b18655fab3ba90c1f7",
+  "B_HEAD": "de22457464c1f9deaecab57afee3893e36df953a",
+  "live_c0_agent_orphans": [],
+  "integrity_ok": true,
+  "timeout_enforcement": {
+    "walls_gt_480s": 1,
+    "timed_out_flag_count": 1,
+    "exit_124_count": 1,
+    "interpretation": "Single FEAT-012 invoke hit 480s ceiling with timed_out=1/exit=124. No orphan continuation (no overlap). This is correct enforcement, not the prior contamination failure mode.",
+    "orphan_overlap_failure_mode": false
+  },
+  "no_orphan_agent_processes": true,
+  "no_overlapping_invocations": true,
+  "no_cross_variant_modifications": true,
+  "playwright_auth_ok": true
+}
